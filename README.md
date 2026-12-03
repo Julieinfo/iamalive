@@ -12,12 +12,22 @@ Commandes : flèches gauche/droite (ou A/D) pour marcher, espace (ou flèche hau
 
 - `index.html` : canvas plein écran, bouton plein écran et chargement des scripts dans l’ordre requis.
 - `css/style.css` : reset plein écran, rendu pixelisé et composants des fenêtres de défi.
-- `js/game.js` : démarrage immédiat, boucle `requestAnimationFrame`, rendu du monde, caméra et HUD.
-- `js/player.js` : contrôles, gravité, collisions et apparence évolutive.
+- `js/game.js` : démarrage immédiat, fonctions de dessin, caméra, HUD et boucle `requestAnimationFrame`.
+- `js/player.js` : commandes, gravité, collisions AABB et animation du personnage.
 - `js/level.js` : salles, plateformes, barrières, défis et sortie en coordonnées de carte.
 - `js/challenges.js` : questions et déclenchement des défis au contact.
 - `js/state.js` : sauvegarde, progression, ouverture de la sortie et redirection.
-- `assets/` : sources SVG simples pour le pixel et les tuiles, à utiliser comme base pour enrichir les graphismes.
+- `assets/` : sprites SVG de référence, PNG du spritesheet à ajouter et tuiles du musée.
+
+## Comment le jeu est organisé
+
+Les scripts sont chargés dans `index.html` dans cet ordre : état, niveau, joueur, défis, moteur du jeu. Chaque fichier expose un objet simple sur `window` pour que le suivant puisse l'utiliser.
+
+À chaque frame, `game.js` calcule le temps écoulé, met à jour le joueur, vérifie les zones de défi, déplace la caméra puis dessine les salles et le personnage. `player.js` garde séparément les fonctions de déplacement, de gravité, de collision et de dessin. Les positions des objets se règlent dans `level.js`.
+
+Pour ajouter une question, ajoutez une zone avec un identifiant dans `Level.challenges`, puis ajoutez une question portant le même identifiant dans `challengeData`, au début de `challenges.js`. La propriété `correctAnswer` correspond à l'index de la bonne réponse : `0` pour la première, `1` pour la deuxième, etc.
+
+Le spritesheet attendu par `player.js` est `assets/i-am-alive-spritesheet.png` : 4 colonnes d'animation et 4 lignes d'état, en frames de 32 × 32 px. Tant que ce PNG n'est pas ajouté, le jeu dessine un pixel de secours. Pour une feuille 16 × 16, changez `frameWidth` et `frameHeight` au début de `player.js` ; le personnage reste affiché en 32 × 32 pixels de jeu.
 
 ## Personnaliser
 
