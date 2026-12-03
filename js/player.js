@@ -9,7 +9,7 @@
  sprites.run.image.src='assets/Punk_run.png';
  sprites.jump.image.src='assets/Punk_jump.png';
  const keys={};
- window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;});
+ window.addEventListener('keydown',e=>{if(window.Challenges&&window.Challenges.isOpen())return;if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();keys[e.key.toLowerCase()]=true;});
  window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
  window.addEventListener('blur',()=>Object.keys(keys).forEach(k=>keys[k]=false));
  const intersects=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
@@ -37,4 +37,5 @@
    }
  }
  window.Player=Player;
+ window.Player.clearInput=()=>Object.keys(keys).forEach(k=>keys[k]=false);
 })();

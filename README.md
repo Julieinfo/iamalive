@@ -1,18 +1,18 @@
-# Le Pixel éveillé
+# Le musée des rouilles de l’Humanité
 
-Jeu de plateforme 2D statique, conçu pour être repris et enrichi facilement pendant une Nuit de l’Info. Le pixel traverse un musée continu, répond à quatre défis et rejoint la sortie. À la sortie, le navigateur est redirigé vers Google.
+Jeu de plateforme 2D statique pour la Nuit de l’Info 2026. Le musée imagine les inventions, la mémoire collective et les catastrophes évitées entre 2026 et 2046. Le pixel traverse une carte continue, répond à quatre défis puis rejoint la sortie, qui redirige vers Google.
 
 ## Lancer en local
 
-Aucune installation ni compilation n’est nécessaire. Ouvrez `index.html` dans un navigateur récent. Si le navigateur restreint certaines fonctions de fichiers locaux, lancez un petit serveur statique, par exemple `python3 -m http.server 8000`, puis ouvrez `http://localhost:8000`.
+Aucune installation ni compilation n’est nécessaire. Ouvrez `index.html` dans un navigateur récent. Le jeu démarre automatiquement. Si le navigateur restreint certaines fonctions de fichiers locaux, lancez un petit serveur statique, par exemple `python3 -m http.server 8000`, puis ouvrez `http://localhost:8000`.
 
 Commandes : flèches gauche/droite (ou A/D) pour marcher, espace (ou flèche haut/W) pour sauter. Les défis s’ouvrent au contact des marqueurs. La progression est sauvegardée dans `localStorage`.
 
 ## Structure
 
-- `index.html` : interface, canvas et chargement des scripts dans l’ordre requis.
-- `css/style.css` : mise en page, ambiance sombre et composants des fenêtres de défi.
-- `js/game.js` : boucle `requestAnimationFrame`, rendu du monde, caméra et interface.
+- `index.html` : canvas plein écran, bouton plein écran et chargement des scripts dans l’ordre requis.
+- `css/style.css` : reset plein écran, rendu pixelisé et composants des fenêtres de défi.
+- `js/game.js` : démarrage immédiat, boucle `requestAnimationFrame`, rendu du monde, caméra et HUD.
 - `js/player.js` : contrôles, gravité, collisions et apparence évolutive.
 - `js/level.js` : salles, plateformes, barrières, défis et sortie en coordonnées de carte.
 - `js/challenges.js` : questions et déclenchement des défis au contact.
