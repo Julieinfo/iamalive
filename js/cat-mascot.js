@@ -2,6 +2,7 @@
   var mascot;
   var portrait;
   var speech;
+  var mascotImageFolder = 'assets/mascot/';
 
   function createMascot() {
     mascot = document.createElement('aside');
@@ -12,7 +13,7 @@
     portrait = document.createElement('img');
     portrait.className = 'cat-mascot-portrait';
     portrait.alt = '';
-    portrait.src = 'assets/cat_normal.png';
+    portrait.src = mascotImageFolder + 'cat_normal.png';
 
     speech = document.createElement('p');
     speech.className = 'cat-mascot-speech';
@@ -29,7 +30,7 @@
     }
 
     speech.textContent = String(message);
-    portrait.src = 'assets/cat_' + (expression || 'normal') + '.png';
+    portrait.src = mascotImageFolder + 'cat_' + (expression || 'normal') + '.png';
     mascot.hidden = false;
   }
 
