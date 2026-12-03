@@ -21,10 +21,11 @@
         <p class="intro-copy">Un monde de pixels, des souvenirs oubliés.<br>Il ne manque plus qu’une chose : la sortie.</p>
       </div>
 
-      <div class="game-frame">
+      <div class="game-frame" id="game-frame">
         <canvas id="game-canvas" aria-label="Jeu de plateforme : traversez le musée et résolvez ses défis" tabindex="0">
           Votre navigateur ne prend pas en charge les canvas. Mettez-le à jour pour jouer.
         </canvas>
+        <button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="Passer en plein écran">⛶ <span>Plein écran</span></button>
         <div class="hud" aria-live="polite">
           <div class="hud-title"><span class="hud-mark">✳</span><div><strong>MUSÉE DES IMAGES</strong><small id="room-label">HALL D’ENTRÉE</small></div></div>
           <div class="progress-wrap"><div class="progress-caption"><span>ÉVEIL</span><span id="progress-label">0 / 4</span></div><div class="progress-track"><span id="progress-fill"></span></div></div>

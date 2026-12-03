@@ -2,7 +2,17 @@
 (function(){
  const canvas=document.getElementById('game-canvas'),ctx=canvas.getContext('2d');let width=0,height=0,scale=1,last=0,camera=0,running=false,player;
  const $=id=>document.getElementById(id);
- function resize(){const r=canvas.getBoundingClientRect();const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(r.width*dpr);canvas.height=Math.floor(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);width=r.width;height=r.height;scale=height/Level.height;}
+ function resize(){
+   // Le backing store suit la taille réelle de la fenêtre et la densité de l’écran.
+   const dpr=Math.min(window.devicePixelRatio||1,2);
+   width=window.innerWidth;height=window.innerHeight;
+   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+   canvas.style.width=width+'px';canvas.style.height=height+'px';
+   ctx.setTransform(dpr,0,0,dpr,0,0);
+   // Une échelle uniforme conserve les proportions du monde; le CSS pixelated
+   // applique un voisinage proche quand le facteur n’est pas un entier.
+   scale=height/Level.height;
+ }
  function draw(){ctx.clearRect(0,0,width,height);ctx.save();ctx.scale(scale,scale);const viewW=width/scale;
    // Fond en couches avec points lumineux pour créer une profondeur de musée.
    const sky=ctx.createLinearGradient(0,0,0,Level.height);sky.addColorStop(0,'#111a30');sky.addColorStop(1,'#17202b');ctx.fillStyle=sky;ctx.fillRect(0,0,viewW,Level.height);
@@ -22,6 +32,18 @@
  }
  function updateProgress(){const n=GameState.count(),total=Level.challenges.length;$('progress-label').textContent=n+' / '+total;$('progress-fill').style.width=(n/total*100)+'%';$('status-text').textContent=n===total?'LA SORTIE EST OUVERTE. ELLE VOUS ATTEND À DROITE.':(total-n)+' SOUVENIR'+(total-n>1?'S':'')+' ATTEND'+(total-n>1?'ENT':'')+' D’ÊTRE RÉVEILLÉ'+(total-n>1?'S':'')+'.';}
  window.addEventListener('progresschange',updateProgress);window.addEventListener('resize',resize);
+ const fullscreenButton=$('fullscreen-button');
+ fullscreenButton.addEventListener('click',async()=>{
+   try{
+     if(!document.fullscreenElement){await document.getElementById('game-frame').requestFullscreen();}
+     else{await document.exitFullscreen();}
+   }catch(error){console.warn('Le mode plein écran n’est pas disponible dans ce navigateur.',error);}
+ });
+ document.addEventListener('fullscreenchange',()=>{
+   fullscreenButton.querySelector('span').textContent=document.fullscreenElement?'Quitter le plein écran':'Plein écran';
+   fullscreenButton.setAttribute('aria-label',document.fullscreenElement?'Quitter le plein écran':'Passer en plein écran');
+   resize();
+ });
  $('start-button').addEventListener('click',()=>{resize();player=new Player();running=true;last=performance.now();$('start-overlay').hidden=true;canvas.focus();requestAnimationFrame(frame);});
  updateProgress();resize();
 })();
