@@ -37,7 +37,7 @@
 
   function redirectToGoogle() {
     if (areAllChallengesComplete()) {
-      window.location.href = 'https:
+      window.location.href = 'https://www.google.com';
     }
   }
 
