@@ -241,13 +241,6 @@
       this.drawTemporaryPixel(context, this.x - cameraX, this.y, consciousness);
     }
 
-    if (consciousness > 0) {
-      context.shadowBlur = 0;
-      context.strokeStyle = '#c9ffe8';
-      context.globalAlpha = 0.6;
-      context.strokeRect(drawX, drawY, displaySize, displaySize);
-    }
-
     context.restore();
   };
 
