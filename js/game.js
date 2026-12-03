@@ -375,6 +375,7 @@
   
   function startGame() {
     createGameInterface();
+    MascotteCat.show('Salut ! Bienvenue dans le musée !', 'happy');
     addGameEventListeners();
     resizeCanvas();
     updateGameInterface();
