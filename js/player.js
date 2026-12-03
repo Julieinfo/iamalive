@@ -3,9 +3,9 @@
   var sourceFrameSize = 48;
   var displaySize = 70;
   var animations = {
-    idle: createAnimation('assets/Punk_idle.png', 4, 5),
-    run: createAnimation('assets/Punk_run.png', 6, 12),
-    jump: createAnimation('assets/Punk_jump.png', 4, 8)
+    idle: createAnimation('assets/player/Punk_idle.png', 4, 5),
+    run: createAnimation('assets/player/Punk_run.png', 6, 12),
+    jump: createAnimation('assets/player/Punk_jump.png', 4, 8)
   };
 
   function createAnimation(imagePath, frameCount, framesPerSecond) {
