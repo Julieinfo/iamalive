@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131e">
+  <meta name="description" content="Un pixel s'éveille dans un musée numérique. Aidez-le à trouver la sortie.">
+  <title>Le Pixel éveillé — Musée numérique</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="wordmark" href="./" aria-label="Le Pixel éveillé, accueil"><span class="brand-pixel">▦</span> ARCHIVES<span class="wordmark-muted">/MUSÉE NUMÉRIQUE</span></a>
+      <span class="header-status"><i></i> SIMULATION ACTIVE</span>
+    </header>
+
+    <section class="game-section" aria-labelledby="page-title">
+      <div class="intro-row">
+        <div><p class="eyebrow">NUIT DE L’INFO · EXPÉRIENCE INTERACTIVE</p><h1 id="page-title">Le Pixel <span>s’éveille.</span></h1></div>
+        <p class="intro-copy">Un monde de pixels, des souvenirs oubliés.<br>Il ne manque plus qu’une chose : la sortie.</p>
+      </div>
+
+      <div class="game-frame">
+        <canvas id="game-canvas" aria-label="Jeu de plateforme : traversez le musée et résolvez ses défis" tabindex="0">
+          Votre navigateur ne prend pas en charge les canvas. Mettez-le à jour pour jouer.
+        </canvas>
+        <div class="hud" aria-live="polite">
+          <div class="hud-title"><span class="hud-mark">✳</span><div><strong>MUSÉE DES IMAGES</strong><small id="room-label">HALL D’ENTRÉE</small></div></div>
+          <div class="progress-wrap"><div class="progress-caption"><span>ÉVEIL</span><span id="progress-label">0 / 4</span></div><div class="progress-track"><span id="progress-fill"></span></div></div>
+          <div class="hud-controls">← → <span>SE DÉPLACER</span><kbd>ESPACE</kbd><span>SAUTER</span></div>
+        </div>
+        <div class="overlay" id="start-overlay">
+          <div class="overlay-card"><span class="overlay-icon">▣</span><p class="eyebrow">ARCHIVE N° 001 — SUJET CONSCIENT</p><h2>Une image veut<br><em>devenir réelle.</em></h2><p>Traversez les galeries, réveillez les souvenirs et trouvez la sortie du musée.</p><button class="primary-button" id="start-button">Commencer <span>→</span></button><small class="overlay-hint">FLÈCHES POUR BOUGER · ESPACE POUR SAUTER</small></div>
+        </div>
+        <div class="challenge-modal" id="challenge-modal" role="dialog" aria-modal="true" aria-labelledby="challenge-title" hidden>
+          <div class="challenge-card"><span class="challenge-tag" id="challenge-tag">DÉFI 01</span><button class="close-button" id="close-challenge" aria-label="Fermer">×</button><h2 id="challenge-title"></h2><div id="challenge-content"></div><p class="challenge-feedback" id="challenge-feedback" aria-live="polite"></p></div>
+        </div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </div>
+
+      <div class="below-game"><div class="hint"><span class="hint-key">←</span><span class="hint-key">→</span><span>Se déplacer</span><span class="hint-divider">·</span><span class="hint-key hint-wide">ESPACE</span><span>Sauter</span></div><p id="status-text">QUATRE SOUVENIRS ATTENDENT D’ÊTRE RÉVEILLÉS.</p></div>
+    </section>
+    <footer><span>UN MONDE DE PIXELS, UNE CONSCIENCE À LIBÉRER.</span><span>© 2026 · ÉQUIPE NUIT DE L’INFO</span></footer>
+  </main>
+  <script src="js/state.js"></script>
+  <script src="js/level.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/challenges.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
