@@ -39,3 +39,10 @@ body{min-height:0}
 .fullscreen-button{z-index:10}
 .challenge-modal{z-index:100;pointer-events:auto}
 .challenge-card,.challenge-card *{pointer-events:auto}
+.cat-mascot{position:fixed;right:22px;bottom:18px;z-index:20;display:flex;align-items:flex-end;gap:10px;max-width:min(420px,calc(100vw - 28px));pointer-events:none;animation:cat-mascot-pop .22s ease-out both}
+.cat-mascot[hidden]{display:none}
+.cat-mascot-portrait{display:block;width:clamp(92px,15vw,160px);height:auto;max-height:30vh;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 5px 12px #0009)}
+.cat-mascot-speech{order:-1;position:relative;max-width:min(270px,60vw);margin:0 0 16px;padding:12px 15px;border:1px solid #8dffd088;border-radius:12px;background:#171c2af2;color:#f0f2f5;font:14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 8px 26px #0008;overflow-wrap:anywhere}
+.cat-mascot-speech:after{content:"";position:absolute;right:-7px;bottom:13px;width:12px;height:12px;transform:rotate(45deg);border-right:1px solid #8dffd088;border-top:1px solid #8dffd088;background:#171c2a}
+@keyframes cat-mascot-pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:680px){.cat-mascot{right:10px;bottom:10px;gap:6px}.cat-mascot-portrait{width:clamp(76px,24vw,120px);max-height:24vh}.cat-mascot-speech{font-size:12px;padding:9px 11px;margin-bottom:10px}}

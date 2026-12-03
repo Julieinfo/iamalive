@@ -1,12 +1,23 @@
 (function () {
   var pressedKeys = {};
-  var frameWidth = 32;
-  var frameHeight = 32;
-  var frameCount = 4;
-  var frameDuration = 110;
-  var spriteSheet = new Image();
+  var sourceFrameSize = 48;
+  var displaySize = 70;
+  var animations = {
+    idle: createAnimation('assets/Punk_idle.png', 4, 5),
+    run: createAnimation('assets/Punk_run.png', 6, 12),
+    jump: createAnimation('assets/Punk_jump.png', 4, 8)
+  };
 
-  spriteSheet.src = 'assets/i-am-alive-spritesheet.png';
+  function createAnimation(imagePath, frameCount, framesPerSecond) {
+    var animation = {
+      image: new Image(),
+      frameCount: frameCount,
+      framesPerSecond: framesPerSecond
+    };
+
+    animation.image.src = imagePath;
+    return animation;
+  }
   
   function handleKeyDown(event) {
     var key = event.key.toLowerCase();
@@ -69,13 +80,18 @@
     this.velocityY = 0;
     this.isOnGround = false;
     this.currentFrame = 0;
-    this.frameTimer = 0;
+    this.animationTimer = 0;
+    this.animationName = 'idle';
+    this.direction = 1;
   }
 
   Player.prototype.update = function (deltaTime) {
     var previousY = this.y;
 
     this.velocityX = getHorizontalDirection();
+    if (this.velocityX !== 0) {
+      this.direction = this.velocityX;
+    }
     this.x += this.velocityX * this.speed * deltaTime;
     this.keepInsideLevel();
     this.tryToJump();
@@ -159,67 +175,77 @@
 
   
   Player.prototype.updateAnimation = function (deltaTime) {
-    this.frameTimer += deltaTime * 1000;
+    var newAnimationName = 'idle';
+    var animation;
+    var frameDuration;
 
-    while (this.frameTimer >= frameDuration) {
+    if (!this.isOnGround) {
+      newAnimationName = 'jump';
+    } else if (this.velocityX !== 0) {
+      newAnimationName = 'run';
+    }
+
+    if (newAnimationName !== this.animationName) {
+      this.animationName = newAnimationName;
+      this.currentFrame = 0;
+      this.animationTimer = 0;
+    }
+
+    animation = animations[this.animationName];
+    frameDuration = 1 / animation.framesPerSecond;
+    this.animationTimer += deltaTime;
+
+    while (this.animationTimer >= frameDuration) {
       this.currentFrame += 1;
-      if (this.currentFrame >= frameCount) {
+      if (this.currentFrame >= animation.frameCount) {
         this.currentFrame = 0;
       }
-      this.frameTimer -= frameDuration;
+      this.animationTimer -= frameDuration;
     }
   };
 
-  
-  Player.prototype.getSpriteRow = function () {
-    if (!this.isOnGround) {
-      return 3;
-    }
-    if (this.velocityX < 0) {
-      return 1;
-    }
-    if (this.velocityX > 0) {
-      return 2;
-    }
-    return 0;
-  };
-
-  
   Player.prototype.draw = function (context, cameraX) {
-    var drawX = Math.round(this.x - cameraX);
-    var drawY = Math.round(this.y);
-    var spriteRow = this.getSpriteRow();
+    var animation = animations[this.animationName];
+    var drawX = Math.round(this.x + (this.w - displaySize) / 2 - cameraX);
+    var drawY = Math.round(this.y + this.h - displaySize);
     var consciousness = GameState.count();
-    var sheetIsReady = spriteSheet.complete &&
-      spriteSheet.naturalWidth >= frameWidth * frameCount &&
-      spriteSheet.naturalHeight >= frameHeight * 4;
+    var imageIsReady = animation.image.complete &&
+      animation.image.naturalWidth >= sourceFrameSize * animation.frameCount &&
+      animation.image.naturalHeight >= sourceFrameSize;
 
     context.save();
     context.imageSmoothingEnabled = false;
     context.shadowColor = consciousness > 0 ? '#8dffd0' : '#a797ff';
     context.shadowBlur = 8 + consciousness * 4;
 
-    if (sheetIsReady) {
+    if (imageIsReady) {
+      if (this.direction < 0) {
+        context.translate(drawX + displaySize, drawY);
+        context.scale(-1, 1);
+      } else {
+        context.translate(drawX, drawY);
+      }
+
       context.drawImage(
-        spriteSheet,
-        this.currentFrame * frameWidth,
-        spriteRow * frameHeight,
-        frameWidth,
-        frameHeight,
-        drawX - 3,
-        drawY - 2,
-        32,
-        32
+        animation.image,
+        this.currentFrame * sourceFrameSize,
+        0,
+        sourceFrameSize,
+        sourceFrameSize,
+        0,
+        0,
+        displaySize,
+        displaySize
       );
     } else {
-      this.drawTemporaryPixel(context, drawX, drawY, consciousness);
+      this.drawTemporaryPixel(context, this.x - cameraX, this.y, consciousness);
     }
 
     if (consciousness > 0) {
       context.shadowBlur = 0;
       context.strokeStyle = '#c9ffe8';
       context.globalAlpha = 0.6;
-      context.strokeRect(drawX - 3, drawY - 3, 31, 34);
+      context.strokeRect(drawX, drawY, displaySize, displaySize);
     }
 
     context.restore();
