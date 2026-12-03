@@ -17,10 +17,8 @@
    // Fond en couches avec points lumineux pour créer une profondeur de musée.
    const sky=ctx.createLinearGradient(0,0,0,Level.height);sky.addColorStop(0,'#111a30');sky.addColorStop(1,'#17202b');ctx.fillStyle=sky;ctx.fillRect(0,0,viewW,Level.height);
    for(let i=0;i<80;i++){const wx=(i*173+31)%Level.width,wy=(i*71+29)%300;if(wx>=camera-3&&wx<=camera+viewW+3){ctx.fillStyle=i%4===0?'#d2caff88':'#c6daf044';ctx.fillRect(wx-camera,wy,2,2);}}
-   for(const room of Level.rooms){const x=room.x-camera;ctx.fillStyle=room.color+'66';ctx.fillRect(x,80,room.w,Level.floor-80);ctx.strokeStyle='#ffffff12';ctx.lineWidth=2;ctx.strokeRect(x+45,125,room.w-90,180);ctx.fillStyle='#ffffff18';ctx.fillRect(x+room.w/2-2,130,4,170);ctx.fillStyle='#ffffff22';ctx.font='10px monospace';ctx.textAlign='center';ctx.fillText(room.name,x+room.w/2,115);}
-   // Parquet et plateformes : motifs réguliers faciles à recolorer.
-   for(const p of Level.platforms){const x=p.x-camera;if(x+p.w<0||x>viewW)continue;ctx.fillStyle=p.y===Level.floor?'#303a47':'#42445b';ctx.fillRect(x,p.y,p.w,p.h);ctx.fillStyle='#98ffd077';ctx.fillRect(x,p.y,p.w,3);ctx.fillStyle='#ffffff0d';for(let t=10;t<p.w;t+=28)ctx.fillRect(x+t,p.y+5,2,p.h-5);}
-   for(const wall of Level.walls){const x=wall.x-camera;if(x+wall.w<0||x>viewW)continue;if(wall.gate&&!GameState.has(wall.unlockId)){ctx.fillStyle='#a86876';ctx.fillRect(x,wall.y,wall.w,wall.h);ctx.fillStyle='#ffd2a0';for(let y=wall.y+8;y<wall.y+wall.h;y+=20)ctx.fillRect(x+7,y,10,5);}else{ctx.fillStyle='#8dffd088';ctx.fillRect(x,wall.y,wall.w,wall.h);}}
+      // Décor Tiled : la carte est pré-dessinée une fois dans TileMap.canvas
+   if(TileMap.canvas)ctx.drawImage(TileMap.canvas,camera,0,viewW,Level.height,0,0,viewW,Level.height);for(const wall of Level.walls){const x=wall.x-camera;if(x+wall.w<0||x>viewW)continue;if(wall.gate&&!GameState.has(wall.unlockId)){ctx.fillStyle='#a86876';ctx.fillRect(x,wall.y,wall.w,wall.h);ctx.fillStyle='#ffd2a0';for(let y=wall.y+8;y<wall.y+wall.h;y+=20)ctx.fillRect(x+7,y,10,5);}else{ctx.fillStyle='#8dffd088';ctx.fillRect(x,wall.y,wall.w,wall.h);}}
    for(const c of Level.challenges){const x=c.x-camera;if(x<-60||x>viewW+60)continue;const done=GameState.has(c.id);ctx.fillStyle=done?'#8dffd0':'#a797ff';ctx.globalAlpha=.16;ctx.fillRect(x-12,c.y-14,c.w+24,c.h+22);ctx.globalAlpha=1;ctx.fillStyle=done?'#8dffd0':'#d7cfff';ctx.fillRect(x+15,c.y+15,18,18);ctx.fillRect(x+19,c.y+10,10,28);ctx.fillStyle='#18202a';ctx.fillRect(x+21,c.y+20,6,6);if(!done){ctx.fillStyle='#fff';ctx.font='9px monospace';ctx.textAlign='center';ctx.fillText('!',x+24,c.y+6);}}
    const e=Level.exit,x=e.x-camera;ctx.fillStyle=GameState.allDone()?'#8dffd0':'#586273';ctx.globalAlpha=.25;ctx.fillRect(x-14,e.y-16,e.w+28,e.h+20);ctx.globalAlpha=1;ctx.fillStyle=GameState.allDone()?'#9dffd6':'#404858';ctx.fillRect(x,e.y,e.w,e.h);ctx.fillStyle='#111827';ctx.fillRect(x+9,e.y+9,e.w-18,e.h-9);ctx.fillStyle=GameState.allDone()?'#d9fff0':'#a0a5b1';ctx.fillRect(x+42,e.y+48,5,5);
    player.draw(ctx,camera);ctx.restore();
@@ -44,6 +42,15 @@
    fullscreenButton.setAttribute('aria-label',document.fullscreenElement?'Quitter le plein écran':'Passer en plein écran');
    resize();
  });
- $('start-button').addEventListener('click',()=>{resize();player=new Player();running=true;last=performance.now();$('start-overlay').hidden=true;canvas.focus();requestAnimationFrame(frame);});
+  $('start-button').addEventListener('click',async()=>{
+   try{
+     await TileMap.load(Object.keys(window.TileMaps||{})[0]);
+     Level.width=TileMap.width;
+     Level.height=TileMap.height;
+     Level.floor=TileMap.height-32;
+     Level.platforms=TileMap.platforms;
+   }catch(err){console.error('Carte non chargée, niveau par défaut utilisé :',err);}
+   resize();player=new Player();running=true;last=performance.now();$('start-overlay').hidden=true;canvas.focus();requestAnimationFrame(frame);
+ });
  updateProgress();resize();
 })();
