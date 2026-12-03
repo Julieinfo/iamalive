@@ -3,11 +3,11 @@
  const floor=430;
  window.Level={width:3000,height:560,floor,
    rooms:[
-     {x:0,w:600,name:'HALL D’ENTRÉE',color:'#1b2940'},
-     {x:600,w:650,name:'GALERIE DES FORMES',color:'#292343'},
-     {x:1250,w:650,name:'ARCHIVES VIVANTES',color:'#20363a'},
-     {x:1900,w:650,name:'SALLE DES ÉCHOS',color:'#3b2b35'},
-     {x:2550,w:450,name:'SORTIE DU MUSÉE',color:'#25313f'}
+     {x:0,w:600,name:'SEUIL · 2026',color:'#1b2940'},
+     {x:600,w:650,name:'INVENTIONS DE DEMAIN',color:'#292343'},
+     {x:1250,w:650,name:'CATASTROPHES ÉVITÉES',color:'#20363a'},
+     {x:1900,w:650,name:'MÉMOIRE COLLECTIVE',color:'#3b2b35'},
+     {x:2550,w:450,name:'SORTIE · 2046',color:'#25313f'}
    ],
    platforms:[
      {x:0,y:430,w:3000,h:130}, {x:360,y:350,w:100,h:18},{x:510,y:300,w:100,h:18},
@@ -17,10 +17,10 @@
    ],
    walls:[{x:1250,y:260,w:24,h:170,gate:true,unlockId:'memory'},{x:1900,y:260,w:24,h:170,gate:true,unlockId:'signal'},{x:2550,y:260,w:24,h:170,gate:true,unlockId:'echo'}],
    challenges:[
-     {id:'palette',x:470,y:365,w:48,h:65,title:'La couleur manquante',type:'quiz'},
-     {id:'memory',x:1085,y:365,w:48,h:65,title:'Mémoire fragmentée',type:'quiz'},
-     {id:'signal',x:1740,y:365,w:48,h:65,title:'Un signal dans le bruit',type:'riddle'},
-     {id:'echo',x:2350,y:365,w:48,h:65,title:'L’écho du musée',type:'quiz'}
+     {id:'palette',x:470,y:365,w:48,h:65,title:'Invention — énergie partagée',type:'quiz'},
+     {id:'memory',x:1085,y:365,w:48,h:65,title:'Invention — mémoire durable',type:'quiz'},
+     {id:'signal',x:1740,y:365,w:48,h:65,title:'Exposition — catastrophe évitée',type:'riddle'},
+     {id:'echo',x:2350,y:365,w:48,h:65,title:'Exposition — mémoire collective',type:'quiz'}
    ],
    exit:{x:2860,y:340,w:60,h:90}
  };

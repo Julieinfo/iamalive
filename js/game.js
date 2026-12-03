@@ -2,6 +2,11 @@
 (function(){
  const canvas=document.getElementById('game-canvas'),ctx=canvas.getContext('2d');let width=0,height=0,scale=1,last=0,camera=0,running=false,player;
  const $=id=>document.getElementById(id);
+ // Les seules interfaces HTML du jeu sont créées ici : index.html reste minimal.
+ const hud=document.createElement('div');hud.className='game-hud';hud.setAttribute('aria-live','polite');
+ hud.innerHTML='<strong>MUSÉE DES ROUILLES · 2046</strong><span class="room-name" id="room-label">SEUIL · 2026</span><span class="game-progress" id="progress-label">0 / 4 SOUVENIRS</span>';
+ document.body.appendChild(hud);
+ const help=document.createElement('div');help.className='game-help';help.textContent='← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';document.body.appendChild(help);
  function resize(){
    // Le backing store suit la taille réelle de la fenêtre et la densité de l’écran.
    const dpr=Math.min(window.devicePixelRatio||1,2);
@@ -25,17 +30,17 @@
    const e=Level.exit,x=e.x-camera;ctx.fillStyle=GameState.allDone()?'#8dffd0':'#586273';ctx.globalAlpha=.25;ctx.fillRect(x-14,e.y-16,e.w+28,e.h+20);ctx.globalAlpha=1;ctx.fillStyle=GameState.allDone()?'#9dffd6':'#404858';ctx.fillRect(x,e.y,e.w,e.h);ctx.fillStyle='#111827';ctx.fillRect(x+9,e.y+9,e.w-18,e.h-9);ctx.fillStyle=GameState.allDone()?'#d9fff0':'#a0a5b1';ctx.fillRect(x+42,e.y+48,5,5);
    player.draw(ctx,camera);ctx.restore();
  }
- function frame(now){if(!running)return;const dt=Math.min((now-last)/1000||0,.033);last=now;player.update(dt);Challenges.check(player);const viewW=width/scale;camera=Math.max(0,Math.min(Level.width-viewW,player.x-viewW*.38));
+ function frame(now){if(!running)return;const dt=Math.min((now-last)/1000||0,.033);last=now;if(!Challenges.isOpen())player.update(dt);Challenges.check(player);const viewW=width/scale;camera=Math.max(0,Math.min(Level.width-viewW,player.x-viewW*.38));
    const room=Level.rooms.find(r=>player.x>=r.x&&player.x<r.x+r.w);if(room)$('room-label').textContent=room.name;
    if(GameState.allDone()&&player.x+player.w>=Level.exit.x){GameState.goToExit();}
    draw();requestAnimationFrame(frame);
  }
- function updateProgress(){const n=GameState.count(),total=Level.challenges.length;$('progress-label').textContent=n+' / '+total;$('progress-fill').style.width=(n/total*100)+'%';$('status-text').textContent=n===total?'LA SORTIE EST OUVERTE. ELLE VOUS ATTEND À DROITE.':(total-n)+' SOUVENIR'+(total-n>1?'S':'')+' ATTEND'+(total-n>1?'ENT':'')+' D’ÊTRE RÉVEILLÉ'+(total-n>1?'S':'')+'.';}
+ function updateProgress(){const n=GameState.count(),total=Level.challenges.length;$('progress-label').textContent=n+' / '+total+' SOUVENIRS';help.textContent=n===total?'SORTIE OUVERTE · CONTINUEZ VERS LA DROITE':'← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';}
  window.addEventListener('progresschange',updateProgress);window.addEventListener('resize',resize);
  const fullscreenButton=$('fullscreen-button');
  fullscreenButton.addEventListener('click',async()=>{
    try{
-     if(!document.fullscreenElement){await document.getElementById('game-frame').requestFullscreen();}
+     if(!document.fullscreenElement){await document.documentElement.requestFullscreen();}
      else{await document.exitFullscreen();}
    }catch(error){console.warn('Le mode plein écran n’est pas disponible dans ce navigateur.',error);}
  });
@@ -44,6 +49,9 @@
    fullscreenButton.setAttribute('aria-label',document.fullscreenElement?'Quitter le plein écran':'Passer en plein écran');
    resize();
  });
- $('start-button').addEventListener('click',()=>{resize();player=new Player();running=true;last=performance.now();$('start-overlay').hidden=true;canvas.focus();requestAnimationFrame(frame);});
- updateProgress();resize();
+ // Démarrage automatique : aucun écran d’accueil ni clic préalable.
+ updateProgress();resize();player=new Player();running=true;last=performance.now();canvas.focus();requestAnimationFrame(frame);
+ // Le navigateur exige une action explicite pour masquer son interface : on
+ // propose le plein écran dès l’arrivée, sans bloquer le démarrage du jeu.
+ if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){document.documentElement.requestFullscreen().catch(()=>{});}
 })();
