@@ -1,6 +1,7 @@
 // Packs the site at Docker build time (never at runtime). Reads the untouched
 // source tree, writes dist/ with at most: index.html (tiny loader), g.bin
-// (the whole page, compressed) and any image/sound the page references.
+// (the whole page, compressed) and the images/sounds the page references.
+// PNGs are then shrunk by pngquant + oxipng in the Dockerfile.
 import { transformSync } from 'esbuild';
 import { execFileSync } from 'child_process';
 import fs from 'fs';
@@ -25,13 +26,76 @@ if (js.includes('</script')) throw new Error('cannot inline: JS contains </scrip
 let first = true;
 html = html.replace(scriptRe, () => (first ? ((first = false), `<script>${js}</script>`) : ''));
 
-// 3. Assets: ship only the files of assets/ the page references, flattened
-//    (every file and folder costs at least one 4 KiB disk block).
-html = html.replace(/assets\/([\w.-]+(?:\/[\w.-]+)*)/g, (_, p) => {
-  const flat = p.replace(/\//g, '_');
-  fs.copyFileSync('assets/' + p, 'dist/' + flat);
-  return flat;
+// 3. Assets: every "assets/..." string in the page is either a file
+//    ("assets/player/Punk_run.png") or the start of a name built in JS
+//    ("assets/mascot/cat_" + mood + ".png" -> every file starting like that).
+//    Only those files are shipped, flattened ("mascot_cat_happy.png"), because
+//    every file and folder costs at least one 4 KiB disk block.
+const assets = fs.readdirSync('assets', { recursive: true })
+  .map(f => f.split('\\').join('/')).filter(f => fs.statSync('assets/' + f).isFile());
+const shipped = new Set();
+
+// Option A (ONLY_USED=1): for a name built in JS, ship only the files whose
+// variable part appears as a string in the code: with "cat_" and ".png" in the
+// code, "cat_happy.png" is shipped only if "happy" (or "cat_happy.png") is too.
+const ONLY_USED = process.env.ONLY_USED === '1';
+const literals = new Set([...html.matchAll(/(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g)].map(m => m[2]));
+const isUsed = rest => {
+  if (literals.has(rest)) return true;
+  let core = rest;
+  for (const l of literals) if (l && core.startsWith(l)) core = core.slice(l.length);
+  for (const l of literals) if (l && core.endsWith(l)) core = core.slice(0, -l.length);
+  return core !== rest && literals.has(core);
+};
+if (ONLY_USED) {
+  // Guard: a mood chosen through a variable cannot be detected -> stop the build.
+  for (const f of scripts) {
+    const src = fs.readFileSync('js/' + f, 'utf8');
+    for (const m of src.matchAll(/MascotteCat\.show\s*\(/g)) {
+      const args = splitArgs(src, m.index + m[0].length);
+      if (args.length > 1 && !/^(['"`])[\w-]*\1$/.test(args[1]))
+        throw new Error(`js/${f}: MascotteCat.show(..., ${args[1]}) - the mood must be a plain string like 'happy' so the build knows which cat image to ship`);
+    }
+  }
+}
+
+html = html.replace(/assets\/([\w.\/-]*)/g, (_, ref) => {
+  let hits = assets.includes(ref) ? [ref] : assets.filter(f => f.startsWith(ref));
+  if (ONLY_USED && !assets.includes(ref)) hits = hits.filter(f => isUsed(f.slice(ref.length)));
+  if (!hits.length) console.warn(`WARNING: "assets/${ref}" matches no file in assets/`);
+  hits.forEach(f => shipped.add(f));
+  return ref.replace(/\//g, '_');
 });
+for (const f of shipped) fs.copyFileSync('assets/' + f, 'dist/' + f.replace(/\//g, '_'));
+console.log('assets shipped: ' + [...shipped].sort().join(', '));
+
+// Option B (WEBP=1): convert every PNG to WebP and point the code at .webp.
+//   palette PNGs (pixel-art sprites) -> lossless WebP (pixels unchanged)
+//   other PNGs (the mascot)          -> lossy WebP quality 85, alpha kept lossless
+if (process.env.WEBP === '1') {
+  for (const f of fs.readdirSync('dist').filter(f => f.endsWith('.png'))) {
+    const src = 'dist/' + f, dst = src.replace(/\.png$/, '.webp');
+    const palette = fs.readFileSync(src)[25] === 3;
+    execFileSync('cwebp', ['-quiet', ...(palette ? ['-lossless', '-z', '9'] : ['-q', '85', '-m', '6', '-alpha_q', '100']), src, '-o', dst]);
+    fs.unlinkSync(src);
+  }
+  html = html.replace(/\.png\b/g, '.webp');
+}
+
+function splitArgs(src, i) {               // split "a, b)" at top-level commas
+  const args = []; let depth = 0, q = null, cur = '';
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (q) { cur += c; if (c === '\\') cur += src[++i]; else if (c === q) q = null; continue; }
+    if (c === "'" || c === '"' || c === '`') { q = c; cur += c; continue; }
+    if ('([{'.includes(c)) depth++;
+    if (')]}'.includes(c)) { if (depth === 0) break; depth--; }
+    if (c === ',' && depth === 0) { args.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  args.push(cur.trim());
+  return args;
+}
 
 if (!/^<!doctype html>/i.test(html.trimStart())) throw new Error('doctype lost');
 if (!/<head>\s*<meta charset="utf-8">/.test(html)) throw new Error('charset must stay first in <head>');
