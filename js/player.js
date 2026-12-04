@@ -23,8 +23,7 @@
     var key = event.key.toLowerCase();
 
     if ((window.Challenges && window.Challenges.isOpen()) ||
-        (window.Inventions && window.Inventions.isOpen()) ||
-        (window.MorseDisk && window.MorseDisk.isOpen())) {
+        (window.Inventions && window.Inventions.isOpen())) {
       clearPressedKeys();
       return;
     }
@@ -61,17 +60,12 @@
     return 0;
   }
   
-  function isJumpPressed() {
-    return pressedKeys[' '] || pressedKeys.arrowup || pressedKeys.w;
-  }
-  
   function Player() {
     this.x = 70;
     this.y = Level.floor - 28;
     this.w = 25;
     this.h = 28;
     this.speed = 230;
-    this.jumpSpeed = -510;
     this.velocityX = 0;
     this.velocityY = 0;
     this.isOnGround = false;
@@ -89,8 +83,6 @@
     if (this.velocityX !== 0) {
       this.direction = this.velocityX;
     }
-    this.tryToJump();
-
     this.velocityY += 1450 * deltaTime;
     if (this.velocityY > 850) {
       this.velocityY = 850;
@@ -109,13 +101,6 @@
     }
     if (this.x + this.w > Level.width) {
       this.x = Level.width - this.w;
-    }
-  };
-
-  Player.prototype.tryToJump = function () {
-    if (isJumpPressed() && this.isOnGround) {
-      this.velocityY = this.jumpSpeed;
-      this.isOnGround = false;
     }
   };
 
@@ -255,9 +240,7 @@
     var animation;
     var frameDuration;
 
-    if (!this.isOnGround) {
-      newAnimationName = 'jump';
-    } else if (this.velocityX !== 0) {
+    if (this.velocityX !== 0) {
       newAnimationName = 'run';
     }
 

@@ -35,9 +35,6 @@
     },
     isRevealed: function () {
       return revealed;
-    },
-    isOpen: function () {
-      return !modal.hidden;
     }
   };
 })();

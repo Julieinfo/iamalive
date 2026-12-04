@@ -33,10 +33,34 @@
   };
   var musicPlayer = new Audio();
   var currentMusic = '';
+  var masterVolume = getSavedMasterVolume();
+  var introFinished = false;
 
   musicPlayer.loop = true;
-  musicPlayer.volume = 0.35;
+  musicPlayer.volume = 0.025 * masterVolume;
   musicPlayer.preload = 'auto';
+
+  function getSavedMasterVolume() {
+    var savedVolume;
+
+    try {
+      savedVolume = window.localStorage.getItem('nuitinfo-master-volume');
+    } catch (error) {
+      return 1;
+    }
+    if (savedVolume === null || savedVolume === '') return 1;
+    savedVolume = Number(savedVolume);
+    if (!isFinite(savedVolume)) return 1;
+    return Math.max(0, Math.min(1, savedVolume));
+  }
+
+  function getSavedVideoMuted() {
+    try {
+      return window.localStorage.getItem('nuitinfo-video-muted') === 'true';
+    } catch (error) {
+      return false;
+    }
+  }
 
   function playRoomMusic() {
     var track = roomMusic[currentMap] || roomMusic.lobby;
@@ -172,8 +196,43 @@
     return document.getElementById(id);
   }
 
+  function startEscapeEnding() {
+    var ending = document.createElement('section');
+    var illustration = document.createElement('img');
+    var robot = document.createElement('div');
+    var speech = document.createElement('p');
+
+    gameFrozen = true;
+    Player.clearInput();
+    musicPlayer.pause();
+    if (hud) hud.hidden = true;
+    if (helpText) helpText.hidden = true;
+    if (getElement('intro-video-screen')) getElement('intro-video-screen').hidden = true;
+
+    ending.className = 'escape-ending';
+    ending.setAttribute('role', 'status');
+    illustration.className = 'escape-ending-image';
+    illustration.src = 'assets/libre.png';
+    illustration.alt = 'Un personnage enfin libre dans un paysage ouvert';
+    robot.className = 'escape-ending-robot';
+    robot.setAttribute('aria-hidden', 'true');
+    speech.className = 'escape-ending-speech';
+    speech.textContent = 'Tu es libre.';
+    ending.appendChild(illustration);
+    ending.appendChild(robot);
+    ending.appendChild(speech);
+    document.body.appendChild(ending);
+
+    window.setTimeout(function () {
+      window.location.href = 'https://www.google.com/';
+    }, 5500);
+  }
+
   
   function createGameInterface() {
+    var soundControl;
+    var volumeSlider;
+
     hud = document.createElement('div');
     hud.className = 'game-hud';
     hud.setAttribute('aria-live', 'polite');
@@ -184,8 +243,25 @@
 
     helpText = document.createElement('div');
     helpText.className = 'game-help';
-    helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
+    helpText.textContent = '← → / A D : BOUGER';
     document.body.appendChild(helpText);
+
+    soundControl = document.createElement('label');
+    soundControl.className = 'game-volume-control';
+    soundControl.innerHTML = '<span>SON</span><input type="range" min="0" max="1" step="0.01" value="1" aria-label="Régler le volume">';
+    volumeSlider = soundControl.querySelector('input');
+    volumeSlider.value = String(masterVolume);
+    volumeSlider.addEventListener('input', function (event) {
+      masterVolume = Number(event.target.value);
+      musicPlayer.volume = (introFinished ? 0.05 : 0.025) * masterVolume;
+      getElement('intro-video').volume = 0.40 * masterVolume;
+      try {
+        window.localStorage.setItem('nuitinfo-master-volume', String(masterVolume));
+      } catch (error) {
+        // Le réglage reste actif pour cette session si le stockage est indisponible.
+      }
+    });
+    document.body.appendChild(soundControl);
   }
 
   
@@ -301,7 +377,7 @@
       if (SimonPortals.isNearReturnDoor(player, currentMap)) {
         helpText.textContent = 'E : RETOUR AU HALL   ·   ← → : BOUGER';
       } else {
-        helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
+        helpText.textContent = '← → / A D : BOUGER';
       }
       return;
     }
@@ -312,7 +388,7 @@
       return;
     }
 
-    helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
+    helpText.textContent = '← → / A D : BOUGER';
   }
 
   function updateEraLabel() {
@@ -326,14 +402,14 @@
       event.preventDefault();
       return;
     }
-    if (Inventions.isOpen() || MorseDisk.isOpen()) return;
+    if (Inventions.isOpen()) return;
     if (event.key.toLowerCase() !== 'e' || event.repeat) {
       return;
     }
 
     if (currentMap === 'future' && isNearFutureExitDoor()) {
       if (hasAllThreeKeys()) {
-        window.location.href = 'https://www.google.com/';
+        startEscapeEnding();
       }
       return;
     }
@@ -342,7 +418,6 @@
       // L’entrée n’est possible que dans la zone d’une porte du hall.
       nearbyPortal = SimonPortals.findNearby(player);
       if (!nearbyPortal) {
-        MascotteCat.onBlockedAction();
         return;
       }
       lobbyReturnX = player.x;
@@ -350,7 +425,6 @@
       player.x = 96;
     } else {
       if (!SimonPortals.isNearReturnDoor(player, currentMap)) {
-        MascotteCat.onBlockedAction();
         return;
       }
       currentMap = 'lobby';
@@ -361,7 +435,6 @@
     playRoomMusic();
     updateEraLabel();
     updateInteractionHint();
-    MascotteCat.onArrival(SimonPortals.getLabel(currentMap), currentMap === 'lobby');
   }
 
   
@@ -374,7 +447,7 @@
     }
     previousFrameTime = currentTime;
 
-    if (!Inventions.isOpen() && !MorseDisk.isOpen()) player.update(deltaTime);
+    if (!Inventions.isOpen()) player.update(deltaTime);
     if (currentMap === 'past' || currentMap === 'present' || currentMap === 'future') {
       Inventions.check(player, currentMap);
     } else {
@@ -434,6 +507,16 @@
 
   
   function startGame() {
+    var title = document.createElement('div');
+
+    title.className = 'game-title-splash';
+    title.textContent = 'Cyber Escape Challenge';
+    document.body.appendChild(title);
+    window.setTimeout(function () {
+      title.classList.add('game-title-splash-fading');
+      window.setTimeout(function () { title.remove(); }, 2000);
+    }, 3000);
+
     createGameInterface();
     playRoomMusic();
     MascotteCat.show('Fouille bien le musée !', 'happy');
@@ -455,27 +538,46 @@
     var video = getElement('intro-video');
     var skipButton = getElement('skip-intro-button');
     var soundButton = getElement('intro-sound-button');
-    var introFinished = false;
+    var playback;
+
+    video.muted = getSavedVideoMuted();
+    video.playbackRate = 1;
+    video.volume = 0.40 * masterVolume;
+    soundButton.textContent = video.muted ? 'Activer le son' : 'Couper le son';
+    soundButton.setAttribute('aria-pressed', String(!video.muted));
 
     function finishIntro() {
       if (introFinished) return;
       introFinished = true;
       video.pause();
       screen.hidden = true;
+      musicPlayer.volume = 0.05 * masterVolume;
       if (window.CyberTitle) CyberTitle.show();
     }
 
     skipButton.addEventListener('click', finishIntro);
     video.addEventListener('ended', finishIntro);
     soundButton.addEventListener('click', function () {
-      video.muted = !video.muted;
+      if (video.paused) {
+        video.muted = false;
+        playback = video.play();
+      } else {
+        video.muted = !video.muted;
+        playback = null;
+      }
       soundButton.textContent = video.muted ? 'Activer le son' : 'Couper le son';
       soundButton.setAttribute('aria-pressed', String(!video.muted));
+      try {
+        window.localStorage.setItem('nuitinfo-video-muted', String(video.muted));
+      } catch (error) {}
+      if (playback && typeof playback.catch === 'function') playback.catch(function () {});
     });
 
-    var playback = video.play();
+    playback = video.play();
     if (playback && typeof playback.catch === 'function') {
-      playback.catch(function () {});
+      playback.catch(function () {
+        if (!video.muted) soundButton.textContent = 'Lancer avec le son';
+      });
     }
   }
 

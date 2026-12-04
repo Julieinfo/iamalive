@@ -12,7 +12,7 @@
       { x: 0, w: 960, name: 'HALL CENTRAL', color: '#1b2940' }
     ],
 
-    pastLamp: { x: 900, y: 314, height: 116 },
+    pastLamp: { x: 480, y: 154, height: 116 },
     futureExitDoor: { x: 877, y: 328, w: 55, h: 102 },
 
     platforms: [

@@ -42,7 +42,7 @@
       '<p class="invention-caption" id="invention-caption"></p>' +
       '<section class="fake-chat" hidden aria-label="Faux chat CPT en 16 bits">' +
       '<header class="fake-chat-header"><span class="chat-led"></span><strong>CHAT CPT</strong><small>MODE 16 BITS · EN LIGNE</small></header>' +
-      '<div class="fake-chat-log" aria-live="polite"><p class="chat-message chat-message--bot">Bienvenue sur Chat CPT. Saisis un prompt pour continuer.</p></div>' +
+      '<div class="fake-chat-log" aria-live="polite"><p class="chat-message chat-message--bot">Bienvenue sur CHAT CPT. Saisis un prompt pour continuer.</p></div>' +
       '<form class="prompt-form"><label for="chat-prompt">TON PROMPT</label>' +
       '<textarea id="chat-prompt" rows="2" maxlength="300" placeholder="Écris ton prompt…" required></textarea>' +
       '<button type="submit">ENVOYER ↵</button></form>' +
@@ -177,7 +177,7 @@
 
     appendChatMessage(prompt, 'user');
     normalizedPrompt = prompt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    if (/\bcle\b/.test(normalizedPrompt)) {
+    if (/\bclef?\b/.test(normalizedPrompt)) {
       GameState.collectBlueKey();
       chatFeedback.className = 'chat-feedback chat-feedback--success';
       chatFeedback.textContent = 'PROMPT ACCEPTÉ · CLÉ BLEUE RÉCUPÉRÉE';
