@@ -16,6 +16,7 @@
   var hud;
   var helpText;
   var currentMap = 'lobby';
+  var lobbyReturnX = 0;
 
   
   function getElement(id) {
@@ -153,9 +154,12 @@
       if (!nearbyPortal) {
         return;
       }
+      lobbyReturnX = player.x;
       currentMap = nearbyPortal.map;
+      player.x = 96;
     } else {
       currentMap = 'lobby';
+      player.x = lobbyReturnX;
     }
 
     updateEraLabel();

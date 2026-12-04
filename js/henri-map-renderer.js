@@ -36,58 +36,44 @@
   function getTileSource(gid, mapName) {
     var tileNumber;
 
-    if (mapName === 'lobby') {
-      if (gid === 1) {
-        return { image: tileImages.background, column: 0, row: 0 };
-      }
-      if (gid >= 2 && gid <= 82) {
-        tileNumber = gid - 2;
-        return { image: tileImages.frame, column: tileNumber % 9, row: Math.floor(tileNumber / 9) };
-      }
-      if (gid >= 83 && gid <= 422) {
-        tileNumber = gid - 83;
-        return { image: tileImages.museum, column: tileNumber % 20, row: Math.floor(tileNumber / 20) };
-      }
-      if (gid === 423) {
-        return { image: tileImages.tile32, column: 0, row: 0 };
-      }
-      if (gid === 424) {
-        return { image: tileImages.tile13, column: 0, row: 0 };
-      }
-      if (gid >= 425 && gid <= 432) {
-        tileNumber = gid - 425;
-        return { image: tileImages.pastPortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
-      }
-      if (gid >= 433 && gid <= 440) {
-        tileNumber = gid - 433;
-        return { image: tileImages.presentPortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
-      }
-      if (gid >= 441 && gid <= 448) {
-        tileNumber = gid - 441;
-        return { image: tileImages.futurePortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
-      }
-      return null;
-    }
-
-    if (gid === 8) {
+    // Les exports Tiled partagent ces plages de GID, adaptées aux images déjà présentes.
+    if (gid === 1) {
       return { image: tileImages.background, column: 0, row: 0 };
     }
-    if (gid >= 93 && gid <= 173) {
-      tileNumber = gid - 93;
+    if (gid >= 2 && gid <= 82) {
+      tileNumber = gid - 2;
       return { image: tileImages.frame, column: tileNumber % 9, row: Math.floor(tileNumber / 9) };
     }
-    if (gid === 175) {
-      return { image: tileImages.tile32, column: 0, row: 0 };
-    }
-    if (gid === 177) {
-      return { image: tileImages.tile13, column: 0, row: 0 };
-    }
-    if (gid >= 178 && gid <= 517) {
-      tileNumber = gid - 178;
+    if (gid >= 83 && gid <= 422) {
+      tileNumber = gid - 83;
       return { image: tileImages.museum, column: tileNumber % 20, row: Math.floor(tileNumber / 20) };
     }
-    if (gid === 1249) {
-      return { image: tileImages.fallback, sourceX: 160, sourceY: 0 };
+    if (gid === 423) {
+      return { image: tileImages.tile32, column: 0, row: 0 };
+    }
+    if (gid === 424) {
+      return { image: tileImages.tile13, column: 0, row: 0 };
+    }
+
+    if (mapName === 'lobby' && gid >= 425 && gid <= 432) {
+      tileNumber = gid - 425;
+      return { image: tileImages.pastPortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
+    }
+    if (mapName === 'lobby' && gid >= 433 && gid <= 440) {
+      tileNumber = gid - 433;
+      return { image: tileImages.presentPortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
+    }
+    if (mapName === 'lobby' && gid >= 441 && gid <= 448) {
+      tileNumber = gid - 441;
+      return { image: tileImages.futurePortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
+    }
+    if (mapName === 'present' && gid >= 433 && gid <= 440) {
+      tileNumber = gid - 433;
+      return { image: tileImages.presentPortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
+    }
+    if (mapName === 'future' && gid >= 425 && gid <= 432) {
+      tileNumber = gid - 425;
+      return { image: tileImages.futurePortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
     }
 
     return null;
