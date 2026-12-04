@@ -13,6 +13,34 @@
   <canvas id="game-canvas" aria-label="Jeu de plateforme dans le musée du futur" tabindex="0">
     Votre navigateur ne prend pas en charge les canvas.
   </canvas>
+  <div class="intro-video-window" id="intro-video-screen">
+    <video id="intro-video" autoplay muted playsinline preload="auto" aria-label="Vidéo d’introduction">
+      <source src="assets/intro-video.mp4" type="video/mp4">
+    </video>
+    <div class="intro-video-actions">
+      <button id="intro-sound-button" type="button" aria-pressed="false">Activer le son</button>
+      <button id="skip-intro-button" type="button">Passer l’intro <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+  <div class="inventory-key" id="inventory-key" role="img" aria-label="Clé récupérée" hidden>
+    <img src="assets/key-user-cutout.png" alt="Clé" />
+  </div>
+  <div class="inventory-key inventory-blue-key" id="inventory-blue-key" role="img" aria-label="Clé bleue récupérée" hidden>
+    <img src="assets/key-user-cutout.png" alt="Clé bleue" />
+  </div>
+  <div class="inventory-key inventory-green-key" id="inventory-green-key" role="img" aria-label="Clé verte récupérée" hidden>
+    <img src="assets/key-user-cutout.png" alt="Clé verte" />
+  </div>
+  <button class="morse-disk-button" id="morse-disk-button" type="button" aria-label="Afficher le code Morse" title="Code Morse" hidden>
+    <span aria-hidden="true"></span>
+  </button>
+  <div class="morse-modal" id="morse-modal" role="dialog" aria-modal="true" aria-labelledby="morse-title" hidden>
+    <section class="morse-card">
+      <button class="morse-close" id="morse-close" type="button" aria-label="Fermer">×</button>
+      <h2 id="morse-title">CODE MORSE</h2>
+      <img src="assets/codemorse.webp" alt="Code Morse trouvé dans le tableau 2046" />
+    </section>
+  </div>
   <button class="fullscreen-button" id="fullscreen-button" type="button" aria-label="Passer en plein écran">⛶ <span>Plein écran</span></button>
   <script src="js/state.js"></script>
   <script src="js/tilemap.js"></script>
@@ -24,6 +52,8 @@
   <script src="js/level.js"></script>
   <script src="js/player.js"></script>
   <script src="js/cat-mascot.js"></script>
+  <script src="js/morse-disk.js"></script>
+  <script src="js/inventions.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

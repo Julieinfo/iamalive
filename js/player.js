@@ -22,7 +22,10 @@
   function handleKeyDown(event) {
     var key = event.key.toLowerCase();
 
-    if (window.Challenges && window.Challenges.isOpen()) {
+    if ((window.Challenges && window.Challenges.isOpen()) ||
+        (window.Inventions && window.Inventions.isOpen()) ||
+        (window.MorseDisk && window.MorseDisk.isOpen())) {
+      clearPressedKeys();
       return;
     }
 
