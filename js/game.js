@@ -125,7 +125,11 @@
     var nearbyPortal;
 
     if (currentMap !== 'lobby') {
-      helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER   ·   E : RETOUR AU HALL';
+      if (SimonPortals.isNearReturnDoor(player, currentMap)) {
+        helpText.textContent = 'E : RETOUR AU HALL   ·   ← → : BOUGER';
+      } else {
+        helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
+      }
       return;
     }
 
@@ -150,6 +154,7 @@
     }
 
     if (currentMap === 'lobby') {
+      // L’entrée n’est possible que dans la zone d’une porte du hall.
       nearbyPortal = SimonPortals.findNearby(player);
       if (!nearbyPortal) {
         return;
@@ -158,6 +163,9 @@
       currentMap = nearbyPortal.map;
       player.x = 96;
     } else {
+      if (!SimonPortals.isNearReturnDoor(player, currentMap)) {
+        return;
+      }
       currentMap = 'lobby';
       player.x = lobbyReturnX;
     }

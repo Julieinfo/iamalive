@@ -149,6 +149,23 @@
     return mapCanvas;
   }
 
+  function drawReturnDoor(context, cameraX, mapName) {
+    var doorImage;
+
+    if (mapName === 'past') {
+      doorImage = tileImages.pastPortal;
+    } else if (mapName === 'present') {
+      doorImage = tileImages.presentPortal;
+    } else if (mapName === 'future') {
+      doorImage = tileImages.futurePortal;
+    } else {
+      return;
+    }
+
+    // La porte d’entrée reste visible au même endroit pour permettre le retour au hall.
+    context.drawImage(doorImage, 0, 32, 64, 96, 32 - cameraX, 334, 64, 96);
+  }
+
   function draw(context, cameraX, viewWidth, mapName) {
     var mapCanvas = mapCanvases[mapName];
     var firstMapX;
@@ -168,6 +185,8 @@
       context.drawImage(mapCanvas, mapX - cameraX, -18);
       mapX += mapCanvas.width;
     }
+
+    drawReturnDoor(context, cameraX, mapName);
   }
 
   window.HenriMapRenderer = {
