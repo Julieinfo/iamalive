@@ -69,7 +69,8 @@ if (ONLY_USED) {
   }
 }
 
-html = html.replace(/assets\/([\w.\/-]*)/g, (_, ref) => {
+html = html.replace(/assets\/([\w.%\/-]*)/g, (_, encodedRef) => {
+  const ref = decodeURIComponent(encodedRef);
   let hits = assets.includes(ref) ? [ref] : assets.filter(f => f.startsWith(ref));
   if (ONLY_USED && !assets.includes(ref)) hits = hits.filter(f => isUsed(f.slice(ref.length)));
   if (!hits.length) console.warn(`WARNING: "assets/${ref}" matches no file in assets/`);

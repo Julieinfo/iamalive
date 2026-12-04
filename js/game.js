@@ -17,8 +17,157 @@
   var helpText;
   var currentMap = 'lobby';
   var lobbyReturnX = 0;
+  var lampOnImage = new Image();
+  var lampOffImage = new Image();
+  var futureExitDoorImage = new Image();
+  var morseDigits = ['..---', '...--', '.....', '---..'];
+  var morseUnit = 180;
+  var morseCycle = 67 * morseUnit;
+  var morseStarted = performance.now();
+  var gameFrozen = false;
+  var roomMusic = {
+    lobby: 'assets/music/Track%20Industrial.mp3',
+    past: 'assets/music/Track%20Industrial.mp3',
+    present: 'assets/music/Track%20Lab.mp3',
+    future: 'assets/music/Main_theme_night_city_loopable.mp3'
+  };
+  var musicPlayer = new Audio();
+  var currentMusic = '';
 
-  
+  musicPlayer.loop = true;
+  musicPlayer.volume = 0.35;
+  musicPlayer.preload = 'auto';
+
+  function playRoomMusic() {
+    var track = roomMusic[currentMap] || roomMusic.lobby;
+    var result;
+
+    if (gameFrozen) return;
+    if (track !== currentMusic) {
+      musicPlayer.pause();
+      musicPlayer.src = track;
+      musicPlayer.currentTime = 0;
+      currentMusic = track;
+    }
+
+    result = musicPlayer.play();
+    if (result && typeof result.catch === 'function') {
+      result.catch(function () {});
+    }
+  }
+
+  function enterPainting() {
+    var frame = Level.futureInventions[0];
+
+    if (gameFrozen || !player || !frame) return;
+    gameFrozen = true;
+    currentMap = 'future';
+    player.x = frame.x + (frame.w - player.w) / 2;
+    player.y = frame.y + 55;
+    player.velocityX = 0;
+    player.velocityY = 0;
+    Player.clearInput();
+    Inventions.check(null);
+    if (hud) hud.hidden = true;
+    if (helpText) helpText.hidden = true;
+    getElement('fullscreen-button').hidden = true;
+    getElement('inventory-key').hidden = true;
+    getElement('inventory-blue-key').hidden = true;
+    getElement('inventory-green-key').hidden = true;
+    musicPlayer.pause();
+    updateCamera();
+    drawWorld();
+  }
+
+  function drawMorseDisk(context, frame, cameraX) {
+    var centerX = frame.x + 103 - cameraX;
+    var centerY = frame.y + 77;
+
+    context.save();
+    context.shadowColor = '#8dffd0';
+    context.shadowBlur = 4;
+    context.fillStyle = '#cbd8e6';
+    context.strokeStyle = '#263448';
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(centerX, centerY, 8, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+    context.shadowBlur = 0;
+    context.fillStyle = '#8398b1';
+    context.beginPath();
+    context.arc(centerX, centerY, 5, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = '#111522';
+    context.beginPath();
+    context.arc(centerX, centerY, 1.7, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
+
+  lampOnImage.src = 'assets/lampe_morse_on.png';
+  lampOffImage.src = 'assets/lampe_morse_off.png';
+  futureExitDoorImage.src = 'assets/future-exit-door.png';
+
+  function isLampLit(now) {
+    var elapsed = (now - morseStarted) % morseCycle;
+    var digitIndex;
+    var symbolIndex;
+    var digit;
+    var pulseDuration;
+    var digitGap;
+
+    for (digitIndex = 0; digitIndex < morseDigits.length; digitIndex += 1) {
+      digit = morseDigits[digitIndex];
+      for (symbolIndex = 0; symbolIndex < digit.length; symbolIndex += 1) {
+        pulseDuration = (digit.charAt(symbolIndex) === '.' ? 1 : 3) * morseUnit;
+        if (elapsed < pulseDuration) return true;
+        elapsed -= pulseDuration;
+        if (symbolIndex < digit.length - 1) {
+          if (elapsed < morseUnit) return false;
+          elapsed -= morseUnit;
+        }
+      }
+      if (digitIndex < morseDigits.length - 1) {
+        digitGap = 7 * morseUnit;
+        if (elapsed < digitGap) return false;
+        elapsed -= digitGap;
+      }
+    }
+    return false;
+  }
+
+  function drawPastLamp(context, cameraX) {
+    var lamp = Level.pastLamp;
+    var image = isLampLit(performance.now()) ? lampOnImage : lampOffImage;
+    var imageWidth;
+
+    if (!lamp || !image.complete || image.naturalWidth === 0) return;
+    imageWidth = lamp.height * image.naturalWidth / image.naturalHeight;
+    context.drawImage(image, lamp.x - imageWidth / 2 - cameraX, lamp.y, imageWidth, lamp.height);
+  }
+
+  function hasAllThreeKeys() {
+    return GameState.keyFound && GameState.blueKeyFound && GameState.greenKeyFound;
+  }
+
+  function isNearFutureExitDoor() {
+    var door = Level.futureExitDoor;
+
+    return currentMap === 'future' &&
+      player.x + player.w > door.x - 28 &&
+      player.x < door.x + door.w + 28 &&
+      player.y + player.h > door.y &&
+      player.y < door.y + door.h;
+  }
+
+  function drawFutureExitDoor(context, cameraX) {
+    var door = Level.futureExitDoor;
+
+    if (!futureExitDoorImage.complete || futureExitDoorImage.naturalWidth === 0) return;
+    context.drawImage(futureExitDoorImage, door.x - cameraX, door.y, door.w, door.h);
+  }
+
   function getElement(id) {
     return document.getElementById(id);
   }
@@ -56,6 +205,7 @@
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     context.imageSmoothingEnabled = false;
     worldScale = screenHeight / Level.height * zoom;
+    if (gameFrozen && player) drawWorld();
   }
 
   function drawWorld() {
@@ -67,8 +217,16 @@
     context.translate(0, -cameraY);
 
     HenriMapRenderer.draw(context, cameraX, viewWidth, currentMap);
+    if (currentMap === 'past' || currentMap === 'present' || currentMap === 'future') {
+      Inventions.draw(context, cameraX, currentMap);
+    }
+    if (currentMap === 'past') drawPastLamp(context, cameraX);
+    if (currentMap === 'future') drawFutureExitDoor(context, cameraX);
     // Le rendu conserve les portes de Simon, sans porte finale ajoutée au bout du niveau.
     player.draw(context, cameraX);
+    if (currentMap === 'past' && MorseDisk.isRevealed()) {
+      drawMorseDisk(context, Level.inventions[0], cameraX);
+    }
 
     context.restore();
   }
@@ -123,6 +281,21 @@
   
   function updateInteractionHint() {
     var nearbyPortal;
+    var nearbyInvention;
+
+    if (currentMap === 'future' && isNearFutureExitDoor()) {
+      helpText.textContent = hasAllThreeKeys() ?
+        'E : SORTIR VERS GOOGLE' : 'PORTE FERMÉE · 3 CLÉS REQUISES';
+      return;
+    }
+
+    if (currentMap === 'past' || currentMap === 'present' || currentMap === 'future') {
+      nearbyInvention = Inventions.nearby();
+      if (nearbyInvention) {
+        helpText.textContent = 'E : VOIR L’ARCHIVE ' + nearbyInvention.year + '   ·   ← → : BOUGER';
+        return;
+      }
+    }
 
     if (currentMap !== 'lobby') {
       if (SimonPortals.isNearReturnDoor(player, currentMap)) {
@@ -149,7 +322,19 @@
   function handlePortalKey(event) {
     var nearbyPortal;
 
+    if (gameFrozen) {
+      event.preventDefault();
+      return;
+    }
+    if (Inventions.isOpen() || MorseDisk.isOpen()) return;
     if (event.key.toLowerCase() !== 'e' || event.repeat) {
+      return;
+    }
+
+    if (currentMap === 'future' && isNearFutureExitDoor()) {
+      if (hasAllThreeKeys()) {
+        window.location.href = 'https://www.google.com/';
+      }
       return;
     }
 
@@ -172,6 +357,8 @@
       player.x = lobbyReturnX;
     }
 
+    Inventions.check(null);
+    playRoomMusic();
     updateEraLabel();
     updateInteractionHint();
     MascotteCat.onArrival(SimonPortals.getLabel(currentMap), currentMap === 'lobby');
@@ -181,17 +368,23 @@
   function animationFrame(currentTime) {
     var deltaTime = (currentTime - previousFrameTime) / 1000;
 
+    if (gameFrozen) return;
     if (deltaTime > 0.033) {
       deltaTime = 0.033;
     }
     previousFrameTime = currentTime;
 
-    player.update(deltaTime);
+    if (!Inventions.isOpen() && !MorseDisk.isOpen()) player.update(deltaTime);
+    if (currentMap === 'past' || currentMap === 'present' || currentMap === 'future') {
+      Inventions.check(player, currentMap);
+    } else {
+      Inventions.check(null);
+    }
     updateCamera();
     updateRoomLabel();
     updateInteractionHint();
     drawWorld();
-    requestAnimationFrame(animationFrame);
+    if (!gameFrozen) requestAnimationFrame(animationFrame);
   }
 
   
@@ -234,13 +427,16 @@
     getElement('fullscreen-button').addEventListener('click', toggleFullscreen);
     window.addEventListener('resize', resizeCanvas);
     window.addEventListener('keydown', handlePortalKey);
+    window.addEventListener('keydown', playRoomMusic);
+    window.addEventListener('pointerdown', playRoomMusic);
     document.addEventListener('fullscreenchange', updateFullscreenLabel);
   }
 
   
   function startGame() {
     createGameInterface();
-    MascotteCat.show('Je suis le Chat-Archiviste. E près d’une porte permet de changer d’époque.', 'happy');
+    playRoomMusic();
+    MascotteCat.show('Fouille bien le musée !', 'happy');
     addGameEventListeners();
     resizeCanvas();
     player = new Player();
@@ -254,5 +450,38 @@
     }
   }
 
+  function startIntro() {
+    var screen = getElement('intro-video-screen');
+    var video = getElement('intro-video');
+    var skipButton = getElement('skip-intro-button');
+    var soundButton = getElement('intro-sound-button');
+    var introFinished = false;
+
+    function finishIntro() {
+      if (introFinished) return;
+      introFinished = true;
+      video.pause();
+      screen.hidden = true;
+    }
+
+    skipButton.addEventListener('click', finishIntro);
+    video.addEventListener('ended', finishIntro);
+    soundButton.addEventListener('click', function () {
+      video.muted = !video.muted;
+      soundButton.textContent = video.muted ? 'Activer le son' : 'Couper le son';
+      soundButton.setAttribute('aria-pressed', String(!video.muted));
+    });
+
+    var playback = video.play();
+    if (playback && typeof playback.catch === 'function') {
+      playback.catch(function () {});
+    }
+  }
+
+  window.GameEnding = {
+    enterPainting: enterPainting
+  };
+
   startGame();
+  startIntro();
 })();
