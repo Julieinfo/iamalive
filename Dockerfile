@@ -16,10 +16,14 @@ RUN apt-get update \
 # ---- Stage 2: pack the site (see build-site.mjs) ----
 #   CSS + JS minified and inlined, unused assets dropped, then the whole page
 #   compressed with zopfli into g.bin + a tiny index.html loader.
-#   Images (build args, see build-site.mjs):
-#   - WEBP=1 (default): every PNG becomes WebP. Pixel-art sprites lossless
-#     (identical pixels), mascot lossy q85: ~-60 % vs PNG, image 685 kB -> 334 kB.
-#   - ONLY_USED=1 (off for now): ship only the mascot moods named in the code.
+#   Images (build args, see build-site.mjs), all on by default:
+#   - ONLY_USED=1: ship only the mascot moods / inventions named in the code
+#     (a mood must be written as a plain string: MascotteCat.show(msg, 'happy')).
+#   - WEBP=1: every PNG becomes WebP. Pixel-art sprites lossless
+#     (identical pixels), mascot lossy q85: ~-60 % vs PNG.
+#   - INLINE_MAX=4096: images under 4 KB go inside g.bin, since each file
+#     costs at least a 4 KiB disk block.
+#   Image on main 2026-12-04: 430 kB -> 249 kB (ONLY_USED) -> 212 kB (INLINE_MAX).
 #   With WEBP=0 the PNGs are shrunk instead:
 #   - pngquant: down to a 256-colour palette (~-68 % on the mascot, visually identical)
 #     exit 98/99 = "would not be smaller / quality not reachable": keep the original
@@ -32,8 +36,8 @@ COPY index.html build-site.mjs ./
 COPY css css
 COPY js js
 COPY assets assets
-ARG ONLY_USED=0 WEBP=1
-RUN ONLY_USED=$ONLY_USED WEBP=$WEBP node build-site.mjs \
+ARG ONLY_USED=1 WEBP=1 INLINE_MAX=4096
+RUN ONLY_USED=$ONLY_USED WEBP=$WEBP INLINE_MAX=$INLINE_MAX node build-site.mjs \
  && for f in dist/*.png; do [ -e "$f" ] || continue; \
       pngquant --force --skip-if-larger --strip --quality 70-95 --speed 1 --output "$f" "$f" || [ $? -ge 98 ]; \
     done \

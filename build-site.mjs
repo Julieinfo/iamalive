@@ -1,7 +1,7 @@
 // Packs the site at Docker build time (never at runtime). Reads the untouched
 // source tree, writes dist/ with at most: index.html (tiny loader), g.bin
-// (the whole page, compressed) and the images/sounds the page references.
-// PNGs are then shrunk by pngquant + oxipng in the Dockerfile.
+// (the whole page, compressed, small images included) and the larger
+// images/sounds the page references. Options: ONLY_USED, WEBP, INLINE_MAX.
 import { transformSync } from 'esbuild';
 import { execFileSync } from 'child_process';
 import fs from 'fs';
@@ -90,6 +90,25 @@ if (process.env.WEBP === '1') {
     fs.unlinkSync(src);
   }
   html = html.replace(/\.png\b/g, '.webp');
+}
+
+// Option C (INLINE_MAX=bytes): every file on disk costs at least one 4 KiB
+// block, even a 64-byte tile. Files smaller than INLINE_MAX whose name the code
+// writes in full ('Punk_run.webp', not 'cat_' + mood) go inside g.bin as
+// data: URIs instead. Names built in JS (mascot moods, inventions) stay files.
+// (With WEBP=0, inlined PNGs skip the pngquant/oxipng pass of the Dockerfile.)
+const INLINE_MAX = Number(process.env.INLINE_MAX || 0);
+const mime = { webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', jpg: 'image/jpeg',
+  gif: 'image/gif', mp3: 'audio/mpeg', ogg: 'audio/ogg', wav: 'audio/wav' };
+for (const f of INLINE_MAX ? fs.readdirSync('dist') : []) {
+  const type = mime[f.split('.').pop()];
+  if (!type || fs.statSync('dist/' + f).size >= INLINE_MAX) continue;
+  const ref = new RegExp(`(['"(])${f.replace(/[.]/g, '\\.')}(?=['")])`, 'g');
+  if (!ref.test(html)) continue;            // only reached through a built name
+  const uri = `data:${type};base64,` + fs.readFileSync('dist/' + f).toString('base64');
+  html = html.replace(ref, (_, quote) => quote + uri);
+  fs.unlinkSync('dist/' + f);
+  console.log('inlined into g.bin: ' + f);
 }
 
 function splitArgs(src, i) {               // split "a, b)" at top-level commas
