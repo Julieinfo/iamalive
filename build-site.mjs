@@ -40,7 +40,17 @@ const shipped = new Set();
 // code, "cat_happy.png" is shipped only if "happy" (or "cat_happy.png") is too.
 const ONLY_USED = process.env.ONLY_USED === '1';
 const literals = new Set([...html.matchAll(/(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g)].map(m => m[2]));
+const inventionYears = new Set();
+// Les années sont des données numériques, mais servent à construire les chemins PNG.
+for (const f of scripts) {
+  const source = fs.readFileSync('js/' + f, 'utf8');
+  for (const match of source.matchAll(/\byear\s*:\s*(\d{4})/g)) {
+    inventionYears.add(match[1]);
+  }
+}
 const isUsed = rest => {
+  const inventionImage = /^(\d{4})\.png$/.exec(rest);
+  if (inventionImage && inventionYears.has(inventionImage[1])) return true;
   if (literals.has(rest)) return true;
   let core = rest;
   for (const l of literals) if (l && core.startsWith(l)) core = core.slice(l.length);

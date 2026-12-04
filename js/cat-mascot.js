@@ -3,12 +3,24 @@
   var portrait;
   var speech;
   var mascotImageFolder = 'assets/mascot/';
+  var clickCount = 0;
+  var departureTimer = null;
+  var hasLeft = false;
+  var clickReactions = [
+    ['Hé, tu veux jouer avec moi ?', 'happy'],
+    ['Encore ? Tu es vraiment tactile…', 'hmm'],
+    ['Bon, ça suffit maintenant !', 'angry']
+  ];
 
+  // Crée le chat une fois et garde ses chemins d’images existants.
   function createMascot() {
     mascot = document.createElement('aside');
     mascot.className = 'cat-mascot';
     mascot.hidden = true;
     mascot.setAttribute('aria-label', 'Mascotte chat');
+    mascot.setAttribute('role', 'button');
+    mascot.setAttribute('tabindex', '0');
+    mascot.setAttribute('aria-description', 'Cliquez pour faire réagir la mascotte.');
 
     portrait = document.createElement('img');
     portrait.className = 'cat-mascot-portrait';
@@ -22,6 +34,47 @@
     mascot.appendChild(speech);
     mascot.appendChild(portrait);
     document.body.appendChild(mascot);
+    mascot.addEventListener('click', reactToClick);
+    mascot.addEventListener('keydown', handleMascotKeydown);
+  }
+
+  function reactToClick() {
+    var reaction;
+
+    if (hasLeft || mascot.hidden) {
+      return;
+    }
+
+    clickCount += 1;
+    window.clearTimeout(departureTimer);
+
+    if (clickCount <= clickReactions.length) {
+      reaction = clickReactions[clickCount - 1];
+      show(reaction[0], reaction[1]);
+    }
+
+    if (clickCount >= clickReactions.length) {
+      departureTimer = window.setTimeout(showDepartureMessage, 900);
+    }
+  }
+
+  function handleMascotKeydown(event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      event.stopPropagation();
+      reactToClick();
+    }
+  }
+
+  function showDepartureMessage() {
+    show('C’est bon, je m’en vais !', 'angry');
+    mascot.classList.add('cat-mascot-leaving');
+    departureTimer = window.setTimeout(hideAfterDeparture, 650);
+  }
+
+  function hideAfterDeparture() {
+    hasLeft = true;
+    hide();
   }
 
   function show(message, expression) {
@@ -31,6 +84,7 @@
 
     speech.textContent = String(message);
     portrait.src = mascotImageFolder + 'cat_' + (expression || 'normal') + '.png';
+    mascot.classList.remove('cat-mascot-leaving');
     mascot.hidden = false;
   }
 
@@ -40,8 +94,27 @@
     }
   }
 
+  function setInventionMode(enabled) {
+    var isInventionMode = Boolean(enabled);
+
+    if (!mascot) {
+      createMascot();
+    }
+
+    if (isInventionMode) {
+      window.clearTimeout(departureTimer);
+      departureTimer = null;
+      clickCount = 0;
+      hasLeft = false;
+      mascot.classList.remove('cat-mascot-leaving');
+    }
+
+    mascot.classList.toggle('cat-mascot-invention', isInventionMode);
+  }
+
   window.MascotteCat = {
     show: show,
-    hide: hide
+    hide: hide,
+    setInventionMode: setInventionMode
   };
 })();

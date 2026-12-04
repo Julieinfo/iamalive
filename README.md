@@ -6,32 +6,42 @@ Jeu de plateforme 2D statique pour la Nuit de l’Info 2026. Le musée imagine l
 
 Aucune installation ni compilation n’est nécessaire. Ouvrez `index.html` dans un navigateur récent. Le jeu démarre automatiquement. Si le navigateur restreint certaines fonctions de fichiers locaux, lancez un petit serveur statique, par exemple `python3 -m http.server 8000`, puis ouvrez `http://localhost:8000`.
 
-Commandes : flèches gauche/droite (ou A/D) pour marcher, espace (ou flèche haut/W) pour sauter. Les défis s’ouvrent au contact des marqueurs. La progression est sauvegardée dans `localStorage`.
+Commandes : flèches gauche/droite (ou Q/D ou A/D) pour marcher, espace (ou flèche haut/W) pour sauter. Les défis s’ouvrent au contact des marqueurs. Près d’une archive, appuyez sur E pour la consulter et sur Échap pour la fermer. La progression reste en mémoire pendant la session et repart de zéro après un rechargement.
 
 ## Structure
 
 - `index.html` : canvas plein écran, bouton plein écran et chargement des scripts dans l’ordre requis.
 - `css/style.css` : reset plein écran, rendu pixelisé et composants des fenêtres de défi.
 - `js/game.js` : démarrage immédiat, fonctions de dessin, caméra, HUD et boucle `requestAnimationFrame`.
-- `js/player.js` : commandes, gravité, collisions AABB et animation du personnage.
-- `js/level.js` : salles, plateformes, barrières, défis et sortie en coordonnées de carte.
+- `js/tilemap.js` : grille de tuiles de collision et règles qui indiquent les tuiles traversables.
+- `js/henri-map.js` : données de la couche de `map1.js` d’Henri, avec ses GID Tiled d’origine.
+- `js/player.js` : commandes, gravité, collisions avec les tuiles et animation du personnage.
+- `js/level.js` : salles, plateformes, barrières, défis, sortie et construction de la grille de collision.
 - `js/challenges.js` : questions et déclenchement des défis au contact.
-- `js/state.js` : sauvegarde, progression, ouverture de la sortie et redirection.
-- `assets/` : sprites SVG de référence, PNG du spritesheet à ajouter et tuiles du musée.
+- `js/inventions.js` : consultation des archives, ouverture de la modale avec E et fermeture avec Échap.
+- `js/cat-mascot.js` : affichage de la mascotte, ses réactions et son mode d’accompagnement des archives.
+- `js/state.js` : progression de la session, ouverture de la sortie et redirection.
+- `assets/` : animations PNG du personnage, expressions PNG de la mascotte, images d’archives, tileset SVG et source TMX d’Henri.
 
 ## Comment le jeu est organisé
 
-Les scripts sont chargés dans `index.html` dans cet ordre : état, niveau, joueur, défis, moteur du jeu. Chaque fichier expose un objet simple sur `window` pour que le suivant puisse l'utiliser.
+Les scripts sont chargés dans `index.html` dans cet ordre : état, tilemap, carte Henri, niveau, joueur, défis, mascotte, archives, moteur du jeu. Chaque fichier expose un objet simple sur `window` pour que le suivant puisse l'utiliser.
+
+La grille de collision est construite dans `level.js` à partir des plateformes et des portes déjà définies. Les cases font 2 × 2 pixels afin de conserver les bords précis du niveau. Dans `tilemap.js`, la liste `TUILES_SANS_COLLISION` contient les valeurs traversables : `0` y figure toujours pour les cases vides. Ajouter une autre valeur à cette liste rend toutes les tuiles portant cette valeur traversables ; la retirer les rend solides. Les portes utilisent la valeur `2` et restent solides tant que leur défi associé n’est pas réussi.
+
+Le décor de `game.js` s’appuie sur la carte `HenriMap` : ses 100 × 20 cases sont remises à l’échelle de 3000 × 560 pixels (30 × 28 pixels par case). Les GID Tiled qui n’ont pas d’image disponible sont associés aux motifs de remplacement du `assets/tileset.svg`. Le sol et les plateformes sont dessinés depuis les mêmes rectangles que ceux qui construisent la grille de collision ; les portes sont dessinées depuis les mêmes zones `Level.walls`. La carte TMX originale est conservée dans `assets/henri-map.tmx` pour référence, mais ses tilesets externes ne sont pas requis par le jeu.
 
 À chaque frame, `game.js` calcule le temps écoulé, met à jour le joueur, vérifie les zones de défi, déplace la caméra puis dessine les salles et le personnage. `player.js` garde séparément les fonctions de déplacement, de gravité, de collision et de dessin. Les positions des objets se règlent dans `level.js`.
 
 Pour ajouter une question, ajoutez une zone avec un identifiant dans `Level.challenges`, puis ajoutez une question portant le même identifiant dans `challengeData`, au début de `challenges.js`. La propriété `correctAnswer` correspond à l'index de la bonne réponse : `0` pour la première, `1` pour la deuxième, etc.
 
-Le spritesheet attendu par `player.js` est `assets/i-am-alive-spritesheet.png` : 4 colonnes d'animation et 4 lignes d'état, en frames de 32 × 32 px. Tant que ce PNG n'est pas ajouté, le jeu dessine un pixel de secours. Pour une feuille 16 × 16, changez `frameWidth` et `frameHeight` au début de `player.js` ; le personnage reste affiché en 32 × 32 pixels de jeu.
+Les archives consultables se configurent dans `Level.inventions` : chaque entrée associe une année, une position dans le niveau, un titre, un texte et une expression de la mascotte. Les images correspondantes sont rangées dans `assets/inventions/` sous le nom de l’année, par exemple `2006.png`.
+
+Le personnage utilise les images `assets/player/Punk_idle.png`, `Punk_run.png` et `Punk_jump.png`. Chaque frame source mesure 48 × 48 pixels ; son affichage et ses animations sont gérés dans `player.js`.
 
 ## Personnaliser
 
-Les dimensions et positions du monde sont exprimées en pixels dans `js/level.js`. Pour ajouter un défi, ajoutez-le à `Level.challenges`, puis renseignez son contenu dans `js/challenges.js`. Les collisions se font avec des rectangles AABB. Les barrières sont ouvertes quand les quatre défis sont réussis. Pour recommencer une partie, effacez la clé `pixel-eveille-v1` du stockage local du navigateur depuis ses outils de développement.
+Les dimensions et positions du monde sont exprimées en pixels dans `js/level.js`. Pour ajouter un défi, ajoutez-le à `Level.challenges`, puis renseignez son contenu dans `js/challenges.js`. Les barrières sont ouvertes quand les quatre défis sont réussis. Pour ajouter une plateforme, renseignez-la dans `Level.platforms` : elle sera incluse à la création de la grille.
 
 ## Déployer sur GitHub Pages
 
