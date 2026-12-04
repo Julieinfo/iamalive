@@ -170,3 +170,14 @@ body{min-height:0}
   .cat-mascot,.museum-guide-launcher{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .cat-mascot-leaving{animation:none!important}
 }
+
+/* "CYBER ESCAPE CHALLENGE" title card (js/cyber-title.js), shown once after the intro.
+   z-index 135: above the inventory (130), below the Morse modal (140). */
+.cyber-title{position:fixed;inset:0;z-index:135;width:max-content;max-width:calc(100vw - 32px);height:max-content;margin:auto;padding:24px 36px;border:4px solid #a797ff;outline:1px solid #ffffff55;outline-offset:-8px;background:#10131ee6;color:#8dffd0;font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;text-align:center;text-shadow:0 0 12px #8dffd0aa;pointer-events:none;animation:cyber-title-pop .3s steps(3,end);transition:opacity .4s ease-out}
+.cyber-title-main{display:block;font-size:clamp(28px,7vw,84px);font-weight:700;line-height:1.1}
+.cyber-title-sub{display:block;margin-top:.6em;color:#a797ff;font-size:clamp(11px,2.8vw,34px)}
+.cyber-title--out{opacity:0}
+@keyframes cyber-title-pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  .cyber-title{animation:none;transition:none}
+}

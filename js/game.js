@@ -462,6 +462,7 @@
       introFinished = true;
       video.pause();
       screen.hidden = true;
+      if (window.CyberTitle) CyberTitle.show();
     }
 
     skipButton.addEventListener('click', finishIntro);
