@@ -48,8 +48,10 @@ jobs:
           platforms: linux/amd64    # asmttpd is x86-64 assembly
           provenance: false         # no build attestation next to the image (-2.5 kB)
           sbom: false
-          push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
+          # = push (not on PRs), with zstd layer compression instead of gzip:
+          # -190 B; the jury runs Docker 29 (zstd needs Docker >= 23).
+          outputs: type=image,push=${{ github.event_name != 'pull_request' }},compression=zstd,force-compression=true,oci-mediatypes=true
 
       - name: Show image size
         if: github.event_name != 'pull_request'
