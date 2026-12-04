@@ -51,3 +51,10 @@ Les dimensions et positions du monde sont exprimées en pixels dans `js/level.js
 4. Sélectionnez **main** et le dossier **/(root)**, puis cliquez sur **Save**.
 
 Le site sera publié à l’adresse Pages indiquée par GitHub. Tous les chemins du projet sont relatifs, sans étape de build.
+
+
+## Défi CESI — Mascotte
+
+Le **Chat-Archiviste** accompagne le pixel avec des conseils écrits, sans son. Il réagit à l’arrivée au hall ou dans une époque, à une tentative d’utiliser E loin d’une porte et à environ 30 secondes d’inactivité. Ces situations se testent en entrant dans une époque, en pressant E loin d’une porte, puis en laissant le jeu sans action.
+
+Le menu **Niveau d’aide** propose Discrète, Équilibrée, Bavarde et le bonus **Mode Clippy (insistant)**. **Masquer** ferme temporairement sa bulle ; **Couper** désactive ses interventions. Le bouton **Rappeler le guide** permet de le rappeler ou de le réactiver. Le niveau d’aide et l’activation sont mémorisés dans `localStorage` sous `museum-guide-preferences-v1`. Le contenu est textuel, accessible au clavier et les animations respectent `prefers-reduced-motion`.

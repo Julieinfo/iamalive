@@ -157,6 +157,7 @@
       // L’entrée n’est possible que dans la zone d’une porte du hall.
       nearbyPortal = SimonPortals.findNearby(player);
       if (!nearbyPortal) {
+        MascotteCat.onBlockedAction();
         return;
       }
       lobbyReturnX = player.x;
@@ -164,6 +165,7 @@
       player.x = 96;
     } else {
       if (!SimonPortals.isNearReturnDoor(player, currentMap)) {
+        MascotteCat.onBlockedAction();
         return;
       }
       currentMap = 'lobby';
@@ -172,6 +174,7 @@
 
     updateEraLabel();
     updateInteractionHint();
+    MascotteCat.onArrival(SimonPortals.getLabel(currentMap), currentMap === 'lobby');
   }
 
   
@@ -237,7 +240,7 @@
   
   function startGame() {
     createGameInterface();
-    MascotteCat.show('Salut ! Bienvenue dans le musée !', 'happy');
+    MascotteCat.show('Je suis le Chat-Archiviste. E près d’une porte permet de changer d’époque.', 'happy');
     addGameEventListeners();
     resizeCanvas();
     player = new Player();

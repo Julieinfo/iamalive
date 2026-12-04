@@ -73,3 +73,31 @@ body{min-height:0}
 .cat-mascot-speech:after{content:"";position:absolute;right:-8px;bottom:12px;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:8px solid #171c2a}
 @keyframes cat-mascot-pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:680px){.cat-mascot{right:10px;bottom:10px;gap:6px}.cat-mascot-portrait{width:clamp(76px,24vw,120px);max-height:24vh}.cat-mascot-speech{font-size:12px;padding:9px 11px;margin-bottom:10px}}
+
+.cat-mascot{cursor:default}
+.cat-mascot-copy{display:grid;gap:8px;max-width:min(310px,62vw)}
+.cat-mascot-speech{order:initial;max-width:none;margin:0;padding:11px 13px}
+.cat-mascot-speech:after{right:-8px}
+.cat-mascot-portrait{cursor:pointer}
+.cat-mascot-controls{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:5px}
+.cat-mascot-controls label{font:10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#d9dce6}
+.cat-mascot-controls select,.cat-mascot-button{min-height:30px;padding:5px 7px;border:1px solid #ffffff45;border-radius:3px;background:#111725;color:#f0f2f5;font:10px system-ui,sans-serif}
+.cat-mascot-controls select{grid-column:1/-1;width:100%}
+.cat-mascot-button{cursor:pointer}
+.cat-mascot-button:hover{border-color:#8dffd0;color:#8dffd0}
+.museum-guide-launcher{position:fixed;right:22px;bottom:18px;z-index:20;padding:9px 12px;border:1px solid #8dffd088;border-radius:4px;background:#141927;color:#f0f2f5;font:11px system-ui,sans-serif;cursor:pointer}
+.museum-guide-launcher[hidden]{display:none}
+.museum-guide-launcher:hover{color:#8dffd0;border-color:#8dffd0}
+.museum-guide-launcher:focus-visible,.cat-mascot button:focus-visible,.cat-mascot select:focus-visible,.cat-mascot-portrait:focus-visible{outline:2px solid #8dffd0;outline-offset:3px}
+@media(max-width:680px){
+  .cat-mascot{right:10px;bottom:10px;gap:6px}
+  .cat-mascot-copy{max-width:58vw}
+  .cat-mascot-controls{grid-template-columns:1fr 1fr}
+  .cat-mascot-controls label,.cat-mascot-controls select{grid-column:1/-1}
+  .cat-mascot-button{font-size:9px}
+  .museum-guide-launcher{right:10px;bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cat-mascot,.museum-guide-launcher{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .cat-mascot-leaving{animation:none!important}
+}
