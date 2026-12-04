@@ -1,14 +1,16 @@
 (function () {
-  var map = window.HenriMapV2;
   var tileImages = {
     background: loadImage('assets/henri-map-v2/map/Tile_97.png'),
     frame: loadImage('assets/henri-map-v2/map/FrameMap.png'),
     tile32: loadImage('assets/henri-map-v2/map/Tile_32.png'),
     tile13: loadImage('assets/henri-map-v2/map/Tile_13.png'),
     museum: loadImage('assets/henri-map-v2/map/Museum_room_1_layer_2_32x32.png'),
-    fallback: loadImage('assets/tileset.svg')
+    fallback: loadImage('assets/tileset.svg'),
+    pastPortal: loadImage('assets/simon/portals/porte-passe.png'),
+    presentPortal: loadImage('assets/simon/portals/porte-present.png'),
+    futurePortal: loadImage('assets/simon/portals/porte-futur.png')
   };
-  var mapCanvas = null;
+  var mapCanvases = {};
 
   function loadImage(path) {
     var image = new Image();
@@ -31,12 +33,48 @@
     return true;
   }
 
-  function getTileSource(gid) {
+  function getTileSource(gid, mapName) {
+    var tileNumber;
+
+    if (mapName === 'lobby') {
+      if (gid === 1) {
+        return { image: tileImages.background, column: 0, row: 0 };
+      }
+      if (gid >= 2 && gid <= 82) {
+        tileNumber = gid - 2;
+        return { image: tileImages.frame, column: tileNumber % 9, row: Math.floor(tileNumber / 9) };
+      }
+      if (gid >= 83 && gid <= 422) {
+        tileNumber = gid - 83;
+        return { image: tileImages.museum, column: tileNumber % 20, row: Math.floor(tileNumber / 20) };
+      }
+      if (gid === 423) {
+        return { image: tileImages.tile32, column: 0, row: 0 };
+      }
+      if (gid === 424) {
+        return { image: tileImages.tile13, column: 0, row: 0 };
+      }
+      if (gid >= 425 && gid <= 432) {
+        tileNumber = gid - 425;
+        return { image: tileImages.pastPortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
+      }
+      if (gid >= 433 && gid <= 440) {
+        tileNumber = gid - 433;
+        return { image: tileImages.presentPortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
+      }
+      if (gid >= 441 && gid <= 448) {
+        tileNumber = gid - 441;
+        return { image: tileImages.futurePortal, column: tileNumber % 2, row: Math.floor(tileNumber / 2) };
+      }
+      return null;
+    }
+
     if (gid === 8) {
       return { image: tileImages.background, column: 0, row: 0 };
     }
     if (gid >= 93 && gid <= 173) {
-      return { image: tileImages.frame, column: (gid - 93) % 9, row: Math.floor((gid - 93) / 9) };
+      tileNumber = gid - 93;
+      return { image: tileImages.frame, column: tileNumber % 9, row: Math.floor(tileNumber / 9) };
     }
     if (gid === 175) {
       return { image: tileImages.tile32, column: 0, row: 0 };
@@ -45,19 +83,19 @@
       return { image: tileImages.tile13, column: 0, row: 0 };
     }
     if (gid >= 178 && gid <= 517) {
-      return { image: tileImages.museum, column: (gid - 178) % 20, row: Math.floor((gid - 178) / 20) };
+      tileNumber = gid - 178;
+      return { image: tileImages.museum, column: tileNumber % 20, row: Math.floor(tileNumber / 20) };
     }
     if (gid === 1249) {
-      // Le visuel original manque : une vignette d’archive du tileset du jeu le remplace.
       return { image: tileImages.fallback, sourceX: 160, sourceY: 0 };
     }
 
     return null;
   }
 
-  function drawTile(context, rawGid, x, y) {
+  function drawTile(context, rawGid, x, y, mapName) {
     var gid = rawGid & 0x1FFFFFFF;
-    var tile = getTileSource(gid);
+    var tile = getTileSource(gid, mapName);
     var sourceX;
     var sourceY;
 
@@ -82,7 +120,9 @@
     context.restore();
   }
 
-  function createMapCanvas() {
+  function createMapCanvas(mapName) {
+    var map = window.SimonMaps[mapName];
+    var mapCanvas;
     var layerIndex;
     var tileIndex;
     var layer;
@@ -92,7 +132,7 @@
     var context;
 
     if (!map || !imagesAreReady()) {
-      return;
+      return null;
     }
 
     mapCanvas = document.createElement('canvas');
@@ -115,17 +155,21 @@
 
         x = (tileIndex % layer.width) * map.tilewidth;
         y = Math.floor(tileIndex / layer.width) * map.tileheight;
-        drawTile(context, rawGid, x, y);
+        drawTile(context, rawGid, x, y, mapName);
       }
     }
+
+    mapCanvases[mapName] = mapCanvas;
+    return mapCanvas;
   }
 
-  function draw(context, cameraX, viewWidth) {
+  function draw(context, cameraX, viewWidth, mapName) {
+    var mapCanvas = mapCanvases[mapName];
     var firstMapX;
     var mapX;
 
     if (!mapCanvas) {
-      createMapCanvas();
+      mapCanvas = createMapCanvas(mapName);
     }
     if (!mapCanvas) {
       return;

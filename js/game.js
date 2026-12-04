@@ -15,6 +15,7 @@
   var player;
   var hud;
   var helpText;
+  var currentMap = 'lobby';
   var museumTileset = new Image();
   museumTileset.src = 'assets/tileset.svg';
 
@@ -29,7 +30,8 @@
     hud.className = 'game-hud';
     hud.setAttribute('aria-live', 'polite');
     hud.innerHTML = '<strong>MUSÉE DES ROUILLES · 2046</strong>' +
-      '<span class="room-name" id="room-label">SEUIL · 2026</span>';
+      '<span class="room-name" id="room-label">SEUIL · 2026</span>' +
+      '<span class="simon-era-label" id="simon-era-label">HALL CENTRAL</span>';
     document.body.appendChild(hud);
 
     helpText = document.createElement('div');
@@ -80,7 +82,7 @@
     context.scale(worldScale, worldScale);
     context.translate(0, -cameraY);
 
-    HenriMapRenderer.draw(context, cameraX, viewWidth);
+    HenriMapRenderer.draw(context, cameraX, viewWidth, currentMap);
     drawExit();
     player.draw(context, cameraX);
 
@@ -136,7 +138,45 @@
 
   
   function updateInteractionHint() {
+    var nearbyPortal;
+
+    if (currentMap !== 'lobby') {
+      helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER   ·   E : RETOUR AU HALL';
+      return;
+    }
+
+    nearbyPortal = SimonPortals.findNearby(player);
+    if (nearbyPortal) {
+      helpText.textContent = 'E : ENTRER DANS LE ' + nearbyPortal.label + '   ·   ← → : BOUGER';
+      return;
+    }
+
     helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER   ·   SORTIE À DROITE';
+  }
+
+  function updateEraLabel() {
+    getElement('simon-era-label').textContent = SimonPortals.getLabel(currentMap);
+  }
+
+  function handlePortalKey(event) {
+    var nearbyPortal;
+
+    if (event.key.toLowerCase() !== 'e' || event.repeat) {
+      return;
+    }
+
+    if (currentMap === 'lobby') {
+      nearbyPortal = SimonPortals.findNearby(player);
+      if (!nearbyPortal) {
+        return;
+      }
+      currentMap = nearbyPortal.map;
+    } else {
+      currentMap = 'lobby';
+    }
+
+    updateEraLabel();
+    updateInteractionHint();
   }
 
   
@@ -203,6 +243,7 @@
   function addGameEventListeners() {
     getElement('fullscreen-button').addEventListener('click', toggleFullscreen);
     window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('keydown', handlePortalKey);
     document.addEventListener('fullscreenchange', updateFullscreenLabel);
   }
 
