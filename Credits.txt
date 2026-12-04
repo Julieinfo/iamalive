@@ -1,0 +1,59 @@
+━━━━━━━━━━━━━━━━━━━━
+I AM ALIVE
+━━━━━━━━━━━━━━━━━━━━
+
+DIRECTION DE PROJET
+Evan Morandin
+
+HISTOIRE & UNIVERS
+Evan Morandin , Simon De Feo , Oliwier Zarzyczny , Henri Larcebeau , Julie De Castro , Mohamed Becheikh
+
+GAME DESIGN
+Evan Morandin , Simon De Feo
+
+DIRECTION ARTISTIQUE
+Simon De Feo , Oliwier Zarzyczny , Julie De Castro
+
+LEVEL DESIGN & MAPS
+Simon De Feo , Evan Morandin , Henri Larcebeau
+
+DÉVELOPPEMENT WEB
+Julie De Castro , Henri Larcebeau , Oliwier 
+
+INFRASTRUCTURE & DÉPLOIEMENT
+Mohamed Becheikh
+
+MASCOTTE
+Oliwier Zarzyczny
+
+PITCH & PRÉSENTATION
+Evan Morandin
+
+OUTILS
+Tiled
+Docker
+Git & GitHub
+
+
+STATISTIQUES DE LA JAM
+Durée : 14 heures
+Monster bus : 29
+Bugs corrigés : 6371
+Bugs devenus des features : 12
+
+
+----------------------
+Réalisé en 14 heures pour la
+Nuit de l'informatique 2026
+
+REMERCIEMENTS
+Les organisateurs de la Nuit de l'informatique
+Nos proches, pour leur patience
+Nos profs et les anciens eleves
+Les joueurs et testeurs
+
+Aucun pixel n’a été blessé pendant la réalisation de ce jeu.
+
+MERCI D’AVOIR JOUÉ !
+Fait avec <3 par 6 personnes
+---------------------
