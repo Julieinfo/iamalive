@@ -60,8 +60,29 @@
     return labels[mapName] || labels.lobby;
   }
 
+  function isNearReturnDoor(player, mapName) {
+    var returnDoorX = 32;
+    var returnDoorRight = returnDoorX + 64;
+    var returnDoorBottom = portalTop + portalHeight;
+    var overlapsHorizontally;
+    var overlapsVertically;
+
+    if (mapName === 'lobby') {
+      return false;
+    }
+
+    overlapsHorizontally = player.x + player.w > returnDoorX - 28 &&
+      player.x < returnDoorRight + 28;
+    overlapsVertically = player.y + player.h > portalTop &&
+      player.y < returnDoorBottom;
+
+    // Le retour est autorisé uniquement si la hitbox du joueur touche la zone de cette porte.
+    return overlapsHorizontally && overlapsVertically;
+  }
+
   window.SimonPortals = {
     findNearby: findNearby,
+    isNearReturnDoor: isNearReturnDoor,
     getLabel: getLabel
   };
 })();

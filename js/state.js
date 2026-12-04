@@ -35,17 +35,10 @@
     return true;
   }
 
-  function redirectToGoogle() {
-    if (areAllChallengesComplete()) {
-      window.location.href = 'https://www.google.com';
-    }
-  }
-
   window.GameState = {
     has: hasCompletedChallenge,
     complete: completeChallenge,
     count: getCompletedCount,
-    allDone: areAllChallengesComplete,
-    goToExit: redirectToGoogle
+    allDone: areAllChallengesComplete
   };
 })();

@@ -16,8 +16,7 @@
   var hud;
   var helpText;
   var currentMap = 'lobby';
-  var museumTileset = new Image();
-  museumTileset.src = 'assets/tileset.svg';
+  var lobbyReturnX = 0;
 
   
   function getElement(id) {
@@ -59,21 +58,6 @@
     worldScale = screenHeight / Level.height * zoom;
   }
 
-  function drawExit() {
-    var exit = Level.exit;
-    var exitX = exit.x - cameraX;
-    var isOpen = GameState.allDone();
-
-    if (museumTileset.complete && museumTileset.naturalWidth >= 224) {
-      if (isOpen) {
-        context.drawImage(museumTileset, 192, 0, 32, 32, exitX, exit.y, exit.w, exit.h);
-      } else {
-        context.drawImage(museumTileset, 64, 0, 32, 32, exitX, exit.y, exit.w, exit.h);
-      }
-    }
-  }
-
-  
   function drawWorld() {
     var viewWidth = screenWidth / worldScale;
 
@@ -83,7 +67,7 @@
     context.translate(0, -cameraY);
 
     HenriMapRenderer.draw(context, cameraX, viewWidth, currentMap);
-    drawExit();
+    // Le rendu conserve les portes de Simon, sans porte finale ajoutée au bout du niveau.
     player.draw(context, cameraX);
 
     context.restore();
@@ -141,7 +125,11 @@
     var nearbyPortal;
 
     if (currentMap !== 'lobby') {
-      helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER   ·   E : RETOUR AU HALL';
+      if (SimonPortals.isNearReturnDoor(player, currentMap)) {
+        helpText.textContent = 'E : RETOUR AU HALL   ·   ← → : BOUGER';
+      } else {
+        helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
+      }
       return;
     }
 
@@ -151,7 +139,7 @@
       return;
     }
 
-    helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER   ·   SORTIE À DROITE';
+    helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
   }
 
   function updateEraLabel() {
@@ -166,24 +154,24 @@
     }
 
     if (currentMap === 'lobby') {
+      // L’entrée n’est possible que dans la zone d’une porte du hall.
       nearbyPortal = SimonPortals.findNearby(player);
       if (!nearbyPortal) {
         return;
       }
+      lobbyReturnX = player.x;
       currentMap = nearbyPortal.map;
+      player.x = 96;
     } else {
+      if (!SimonPortals.isNearReturnDoor(player, currentMap)) {
+        return;
+      }
       currentMap = 'lobby';
+      player.x = lobbyReturnX;
     }
 
     updateEraLabel();
     updateInteractionHint();
-  }
-
-  
-  function checkMuseumExit() {
-    if (GameState.allDone() && player.x + player.w >= Level.exit.x) {
-      GameState.goToExit();
-    }
   }
 
   
@@ -199,7 +187,6 @@
     updateCamera();
     updateRoomLabel();
     updateInteractionHint();
-    checkMuseumExit();
     drawWorld();
     requestAnimationFrame(animationFrame);
   }
