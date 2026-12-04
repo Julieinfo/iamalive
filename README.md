@@ -1,41 +1,116 @@
-# Le musée des rouilles de l’Humanité
+# Le musée numérique
 
-Jeu de plateforme 2D statique pour la Nuit de l’Info 2026. Le visiteur explore les salles du passé, du présent et du futur, consulte leurs archives et cherche les trois clés nécessaires à la sortie.
+<p align="center">
+  <img src="groupe.png" alt="Photo de l’équipe" width="700">
+</p>
 
-## Jouer en local
+Jeu de plateforme 2D réalisé pour la **Nuit de l’Info 2026**, sur le sujet national **« Le musée des réussites de l’Humanité (2006 → 2046) »**.
 
-Ouvre `index.html` dans un navigateur récent. Si les médias locaux ne se chargent pas avec `file://`, lance un serveur statique, par exemple `python3 -m http.server 8000`, puis visite `http://localhost:8000`.
+De retour de 2046, le visiteur parcourt un musée en pixel art qui porte un regard ironique sur vingt ans d’« inventions » humaines. Il traverse trois salles (**Passé**, **Présent**, **Futur**), consulte les archives et doit récupérer **trois clés** pour sortir du musée.
+  
+- 🐳 **Image Docker :** `ghcr.io/julieinfo/iamalive:latest`
+- 🧩 **Énigmes et solutions :** [ENIGMA.md](ENIGMA.md)
 
-- Flèches ou A/D : marcher ; Espace ou flèche haut : sauter.
-- E devant une porte : entrer dans une époque ou revenir au hall.
-- E près d’une archive : l’ouvrir ; Échap : la fermer.
-- Passe l’introduction avec le bouton prévu. La musique démarre au premier clic ou à la première touche si la lecture automatique est bloquée.
+---
 
-## Fonctionnalités de la version finale
+## Jouer 🎮
 
-- Les archives du passé, du présent et du futur proposent des interactions distinctes : le PIN `2358` sur le téléphone de 2007 donne une clé ; le faux chat CPT de 2018 donne une autre clé avec le mot « clé » ou « cle » ; le tableau 2046 permet de choisir une voie et de récupérer la troisième clé.
-- La console 2006 révèle un disque Morse. Le bouton du disque permet ensuite de consulter le code.
-- La sortie du futur ne s’ouvre qu’après récupération des trois clés.
-- La musique varie selon la salle. Les pistes et la vidéo d’introduction sont des fichiers locaux dans `assets/`.
+### En ligne
+`https://www.i-am-alive.tech/` 
+### En local
+```bash
+git clone https://github.com/Julieinfo/iamalive.git
+cd iamalive
+python3 -m http.server 8000
+# puis ouvrir http://localhost:8000
+```
 
-## Structure
+### Avec Docker
+```bash
+docker run --rm -p 8080:8080 ghcr.io/julieinfo/iamalive:latest
+# puis ouvrir http://localhost:8080
+```
 
-- `index.html` : canvas, introduction, inventaire et fenêtres Morse.
-- `css/style.css` : affichage plein écran, archives, introduction, inventaire et mascotte.
-- `js/game.js` : boucle de jeu, caméra, audio, portes, fin et introduction.
-- `js/player.js` : personnage, commandes, gravité et collisions.
-- `js/level.js` : géométrie du musée et position des archives.
-- `js/inventions.js` : consultation des archives, PIN, faux chat, choix du futur.
-- `js/morse-disk.js` : collecte et consultation du disque Morse.
-- `js/state.js` : progression des clés pendant la session.
-- `assets/` : sprites, archives, tileset et médias audio/vidéo locaux.
+### Commandes
+| Touche | Action |
+|--------|--------|
+| ← → / A D | Marcher |
+| Espace / ↑ | Sauter |
+| E devant une porte | Entrer dans une époque / revenir au hall |
+| E près d’une archive | Ouvrir l’archive |
+| Échap | Fermer une fenêtre |
 
-## Défi CESI — Mascotte
+L’introduction vidéo peut être passée avec le bouton prévu. La musique démarre au premier clic ou à la première touche si le navigateur bloque la lecture automatique.
 
-Le **Chat-Archiviste** accompagne le pixel avec des conseils écrits, sans son. Il réagit à l’entrée dans une salle, à une tentative d’utiliser E loin d’une porte et après environ 30 secondes d’inactivité. Ces situations se testent en entrant dans une époque, en pressant E loin d’une porte, puis en laissant le jeu sans action.
+---
 
-Le menu **Niveau d’aide** propose Discrète, Équilibrée, Bavarde et le bonus **Mode Clippy (insistant)**. **Masquer** ferme temporairement sa bulle ; **Couper** désactive ses interventions. Le bouton **Rappeler le guide** permet de le rappeler ou de le réactiver. Les réglages sont mémorisés dans `localStorage`. Le contenu est textuel, accessible au clavier et les animations respectent `prefers-reduced-motion`.
+## Le musée
 
-## Déploiement GitHub Pages
+| Salle | Archives exposées |
+|-------|-------------------|
+| **Passé** | 2006 *OUI by Brevendo* · 2007 *Aiphone by Banana* · 2013 *Gamestation 4 by Pony* |
+| **Présent** | 2018 *Chat CPT by Closed-AI* · 2024 *Premier implant cérébral by Void-S* · 2026 *Little Theft Motor by Popstar* |
+| **Futur** | 2046 *???* |
 
-Pousse les fichiers sur GitHub, puis choisis **Settings > Pages > Deploy from a branch**, la branche `main` et le dossier `/(root)`. Les médias du jeu sont locaux, sans CDN.
+Chaque archive s’ouvre dans une fenêtre avec son illustration et le commentaire du Chat-Archiviste. La musique change selon la salle.
+
+---
+
+## Défis relevés
+
+### 🏛️ Défi national — Le musée des réussites de l’Humanité
+Un musée jouable organisé en salles thématiques (Passé / Présent / Futur), avec une visite guidée par une mascotte et un parcours de 2006 à 2046.
+
+### 🔐 Cyber Escape Challenge — AMAN Technologies
+Un mini escape game intégré au musée : trois énigmes pour récupérer trois clés et ouvrir la porte de sortie.
+- **Cryptographie** : un code PIN transmis en Morse par une lampe.
+- **Sécurité des IA** : un faux chatbot à faire parler (injection de prompt).
+- **Choix final** : une question qui décide de la fin.
+
+Le joueur saisit ses réponses (pavé PIN, prompt, boutons) et le jeu vérifie s’il a réussi. Détail et solutions : [ENIGMA.md](ENIGMA.md).
+
+### 🐱 Faire revenir une mascotte d’antan — CESI Arras
+Le **Chat-Archiviste** accompagne le visiteur avec des bulles de texte, sans son.
+- **Contexte** : il réagit à l’arrivée dans une salle, à une touche E pressée loin d’une porte, à l’ouverture d’une archive, à une clé trouvée, à trois prompts ratés et à 30 secondes d’inactivité.
+- **Aide utile** : il explique les commandes, rappelle comment entrer et sortir des salles et donne un indice dans l’énigme du chat CPT.
+- **Contrôle** : menu **Niveau d’aide** (Discrète, Équilibrée, Bavarde et le bonus **Mode Clippy (insistant)**), bouton **Masquer**, bouton **Couper**, bouton **Rappeler le guide**. Les réglages sont mémorisés dans `localStorage`.
+- **Accessibilité** : utilisable au clavier, contenu entièrement textuel, animations désactivées avec `prefers-reduced-motion`.
+
+### 🐳 Le dRAMe de la pénurie — DO IT Montpellier
+Image Docker la plus petite possible, publiée sur GHCR : `ghcr.io/julieinfo/iamalive:latest`.
+- **Serveur** : [asmttpd](https://github.com/nemasu/asmttpd), un serveur web en assembleur x86-64 d’environ 7 Ko, relié sans padding.
+- **Site** : CSS et JS minifiés et intégrés à la page, puis la page entière compressée avec zopfli (`g.bin`) et décompressée par le navigateur (`DecompressionStream`).
+- **Médias** : PNG en WebP, images redimensionnées, vidéo réencodée, petites images intégrées en data URI, musique remplacée par 1 s de silence (`--build-arg MUSIC=1` pour la remettre).
+- **Image finale** : `FROM scratch`, une seule couche, utilisateur non root, aucun téléchargement à l’exécution.
+- **Taille sur disque :** `___ Ko` *(à compléter)*
+
+```bash
+docker build -t iamalive .
+docker image ls iamalive
+```
+
+La publication est automatique à chaque push sur `main` (`.github/workflows/docker-publish.yml`).
+
+### 🎤 Pitch — SI4P
+Présentation de 3 minutes du sujet national : se trouve directement dans le site
+
+---
+
+## Structure du projet
+
+```
+index.html                    canvas, introduction, inventaire, fenêtre Morse
+css/style.css                 affichage, archives, inventaire, mascotte
+js/game.js                    boucle de jeu, caméra, audio, portes, lampe Morse, sortie
+js/player.js                  personnage, commandes, gravité, collisions
+js/level.js                   géométrie du musée et liste des archives
+js/inventions.js              archives et énigmes (PIN, chat CPT, tableau 2046)
+js/morse-disk.js              disque Morse
+js/state.js                   clés récupérées
+js/cat-mascot.js              Chat-Archiviste
+js/simon-portals.js           portes du hall
+js/henri-map*.js, tilemap.js  cartes et rendu
+assets/                       sprites, archives, musiques, vidéo
+Dockerfile, build-site.mjs    image Docker minimale
+```
+
