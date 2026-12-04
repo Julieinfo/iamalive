@@ -3,15 +3,9 @@
   var sourceFrameSize = 48;
   var displaySize = 70;
   var animations = {
-<<<<<<< HEAD
     idle: createAnimation('assets/Punk_idle.png', 4, 5),
     run: createAnimation('assets/Punk_run.png', 6, 12),
     jump: createAnimation('assets/Punk_jump.png', 4, 8)
-=======
-    idle: createAnimation('assets/player/Punk_idle.png', 4, 5),
-    run: createAnimation('assets/player/Punk_run.png', 6, 12),
-    jump: createAnimation('assets/player/Punk_jump.png', 4, 8)
->>>>>>> origin/main
   };
 
   function createAnimation(imagePath, frameCount, framesPerSecond) {
@@ -92,11 +86,6 @@
     if (this.velocityX !== 0) {
       this.direction = this.velocityX;
     }
-<<<<<<< HEAD
-    this.x += this.velocityX * this.speed * deltaTime;
-    this.keepInsideLevel();
-=======
->>>>>>> origin/main
     this.tryToJump();
 
     this.velocityY += 1450 * deltaTime;
@@ -323,16 +312,6 @@
       );
     } else {
       this.drawTemporaryPixel(context, this.x - cameraX, this.y, consciousness);
-<<<<<<< HEAD
-    }
-
-    if (consciousness > 0) {
-      context.shadowBlur = 0;
-      context.strokeStyle = '#c9ffe8';
-      context.globalAlpha = 0.6;
-      context.strokeRect(drawX, drawY, displaySize, displaySize);
-=======
->>>>>>> origin/main
     }
 
     context.restore();

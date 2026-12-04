@@ -27,8 +27,7 @@
     hud.className = 'game-hud';
     hud.setAttribute('aria-live', 'polite');
     hud.innerHTML = '<strong>MUSÉE DES ROUILLES · 2046</strong>' +
-      '<span class="room-name" id="room-label">SEUIL · 2026</span>' +
-      '<span class="game-progress" id="progress-label">0 / 4 SOUVENIRS</span>';
+      '<span class="room-name" id="room-label">SEUIL · 2026</span>';
     document.body.appendChild(hud);
 
     helpText = document.createElement('div');
@@ -56,106 +55,6 @@
     worldScale = screenHeight / Level.height;
   }
 
-  function drawTileRectangle(rectangle, viewWidth, fillColor) {
-    var screenX = rectangle.x - cameraX;
-
-    if (screenX + rectangle.w < 0 || screenX > viewWidth) {
-      return;
-    }
-
-    // Les plateformes et portes gardent leur forme, avec un aplat sans motif de tuiles.
-    context.fillStyle = fillColor;
-    context.fillRect(screenX, rectangle.y, rectangle.w, rectangle.h);
-    context.fillStyle = '#8dffd0';
-    context.fillRect(screenX, rectangle.y, rectangle.w, 3);
-  }
-
-  function drawTilemap(viewWidth) {
-    var platformIndex;
-    var wallIndex;
-    var platform;
-    var wall;
-
-    // La carte décorative d'Henri n'est plus dessinée : les collisions restent gérées par Level.tilemap.
-
-    for (platformIndex = 0; platformIndex < Level.platforms.length; platformIndex += 1) {
-      platform = Level.platforms[platformIndex];
-      if (platform.x + platform.w >= cameraX && platform.x <= cameraX + viewWidth) {
-        drawTileRectangle(platform, viewWidth, '#303943');
-      }
-    }
-
-    for (wallIndex = 0; wallIndex < Level.walls.length; wallIndex += 1) {
-      wall = Level.walls[wallIndex];
-      if (wall.gate && !GameState.has(wall.unlockId) &&
-          wall.x + wall.w >= cameraX && wall.x <= cameraX + viewWidth) {
-        drawTileRectangle(wall, viewWidth, '#51447a');
-      }
-    }
-  }
-
-  
-  function drawChallenges(viewWidth) {
-    var challengeIndex;
-    var challenge;
-    var markerX;
-    var isComplete;
-
-    for (challengeIndex = 0; challengeIndex < Level.challenges.length; challengeIndex += 1) {
-      challenge = Level.challenges[challengeIndex];
-      markerX = challenge.x - cameraX;
-
-      if (markerX < -60 || markerX > viewWidth + 60) {
-        continue;
-      }
-
-      isComplete = GameState.has(challenge.id);
-      if (museumTileset.complete && museumTileset.naturalWidth >= 224) {
-        context.drawImage(museumTileset, 160, 0, 32, 32, markerX + 8, challenge.y + 15, 32, 32);
-      }
-
-      if (!isComplete) {
-        context.fillStyle = '#ffffff';
-        context.font = '9px monospace';
-        context.textAlign = 'center';
-        context.fillText('!', markerX + 24, challenge.y + 6);
-      }
-    }
-  }
-
-
-  // Les marqueurs d’archives reprennent la vignette du tileset du musée.
-  function drawInventions(viewWidth) {
-    var inventionIndex;
-    var invention;
-    var inventionX;
-
-    for (inventionIndex = 0; inventionIndex < Level.inventions.length; inventionIndex += 1) {
-      invention = Level.inventions[inventionIndex];
-      inventionX = invention.x - cameraX;
-
-      if (inventionX < -40 || inventionX > viewWidth + 40) {
-        continue;
-      }
-
-      if (museumTileset.complete && museumTileset.naturalWidth >= 224) {
-        context.drawImage(museumTileset, 160, 0, 32, 32, inventionX, invention.y, 36, 36);
-      }
-
-      context.fillStyle = '#d7cfff';
-      context.font = '8px monospace';
-      context.textAlign = 'center';
-      context.fillText(String(invention.year), inventionX + 18, invention.y + 46);
-
-      if (Inventions.nearby() === invention && !Inventions.isOpen()) {
-        context.fillStyle = '#8dffd0';
-        context.font = '9px monospace';
-        context.fillText('[ E ]', inventionX + 18, invention.y - 8);
-      }
-    }
-  }
-
-  
   function drawExit() {
     var exit = Level.exit;
     var exitX = exit.x - cameraX;
@@ -178,9 +77,7 @@
     context.save();
     context.scale(worldScale, worldScale);
 
-    drawTilemap(viewWidth);
-    drawInventions(viewWidth);
-    drawChallenges(viewWidth);
+    HenriMapRenderer.draw(context, cameraX, viewWidth);
     drawExit();
     player.draw(context, cameraX);
 
@@ -220,31 +117,8 @@
   }
 
   
-  function updateGameInterface() {
-    var completedCount = GameState.count();
-    var totalChallenges = Level.challenges.length;
-
-    getElement('progress-label').textContent = completedCount + ' / ' + totalChallenges + ' SOUVENIRS';
-    if (completedCount === totalChallenges) {
-      helpText.textContent = 'SORTIE OUVERTE · CONTINUEZ VERS LA DROITE';
-    } else {
-      helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
-    }
-  }
-
-
   function updateInteractionHint() {
-    if (Inventions.isOpen()) {
-      helpText.textContent = 'ÉCHAP : FERMER L’ARCHIVE';
-    } else if (Challenges.isOpen()) {
-      helpText.textContent = 'RÉPONDEZ AU DÉFI POUR CONTINUER';
-    } else if (Inventions.nearby()) {
-      helpText.textContent = 'E : EXAMINER L’INVENTION   ·   ← → : BOUGER';
-    } else if (GameState.allDone()) {
-      helpText.textContent = 'SORTIE OUVERTE · CONTINUEZ VERS LA DROITE';
-    } else {
-      helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
-    }
+    helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER   ·   SORTIE À DROITE';
   }
 
   
@@ -263,15 +137,7 @@
     }
     previousFrameTime = currentTime;
 
-    if (!Challenges.isOpen() && !Inventions.isOpen()) {
-      player.update(deltaTime);
-    }
-    if (!Challenges.isOpen()) {
-      Inventions.check(player);
-    }
-    if (!Inventions.isOpen()) {
-      Challenges.check(player);
-    }
+    player.update(deltaTime);
     updateCamera();
     updateRoomLabel();
     updateInteractionHint();
@@ -319,7 +185,6 @@
   function addGameEventListeners() {
     getElement('fullscreen-button').addEventListener('click', toggleFullscreen);
     window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('progresschange', updateGameInterface);
     document.addEventListener('fullscreenchange', updateFullscreenLabel);
   }
 
@@ -329,7 +194,6 @@
     MascotteCat.show('Salut ! Bienvenue dans le musée !', 'happy');
     addGameEventListeners();
     resizeCanvas();
-    updateGameInterface();
     player = new Player();
     canvas.focus();
     previousFrameTime = performance.now();

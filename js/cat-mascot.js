@@ -2,9 +2,6 @@
   var mascot;
   var portrait;
   var speech;
-<<<<<<< HEAD
-
-=======
   var mascotImageFolder = 'assets/mascot/';
   var clickCount = 0;
   var departureTimer = null;
@@ -15,28 +12,20 @@
     ['Bon, ça suffit maintenant !', 'angry']
   ];
 
-  // Crée le chat une fois et garde ses chemins d’images existants.
->>>>>>> origin/main
+  // Crée le chat une fois et utilise les portraits du dossier de la mascotte.
   function createMascot() {
     mascot = document.createElement('aside');
     mascot.className = 'cat-mascot';
     mascot.hidden = true;
     mascot.setAttribute('aria-label', 'Mascotte chat');
-<<<<<<< HEAD
-=======
     mascot.setAttribute('role', 'button');
     mascot.setAttribute('tabindex', '0');
     mascot.setAttribute('aria-description', 'Cliquez pour faire réagir la mascotte.');
->>>>>>> origin/main
 
     portrait = document.createElement('img');
     portrait.className = 'cat-mascot-portrait';
     portrait.alt = '';
-<<<<<<< HEAD
-    portrait.src = 'assets/cat_normal.png';
-=======
     portrait.src = mascotImageFolder + 'cat_normal.png';
->>>>>>> origin/main
 
     speech = document.createElement('p');
     speech.className = 'cat-mascot-speech';
@@ -45,8 +34,6 @@
     mascot.appendChild(speech);
     mascot.appendChild(portrait);
     document.body.appendChild(mascot);
-<<<<<<< HEAD
-=======
     mascot.addEventListener('click', reactToClick);
     mascot.addEventListener('keydown', handleMascotKeydown);
   }
@@ -88,7 +75,6 @@
   function hideAfterDeparture() {
     hasLeft = true;
     hide();
->>>>>>> origin/main
   }
 
   function show(message, expression) {
@@ -97,12 +83,8 @@
     }
 
     speech.textContent = String(message);
-<<<<<<< HEAD
-    portrait.src = 'assets/cat_' + (expression || 'normal') + '.png';
-=======
     portrait.src = mascotImageFolder + 'cat_' + (expression || 'normal') + '.png';
     mascot.classList.remove('cat-mascot-leaving');
->>>>>>> origin/main
     mascot.hidden = false;
   }
 
@@ -112,11 +94,6 @@
     }
   }
 
-<<<<<<< HEAD
-  window.MascotteCat = {
-    show: show,
-    hide: hide
-=======
   function setInventionMode(enabled) {
     var isInventionMode = Boolean(enabled);
 
@@ -139,6 +116,5 @@
     show: show,
     hide: hide,
     setInventionMode: setInventionMode
->>>>>>> origin/main
   };
 })();
