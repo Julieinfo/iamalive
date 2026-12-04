@@ -9,7 +9,9 @@
   var screenHeight = 0;
   var worldScale = 1;
   var cameraX = 0;
+  var cameraY = 0;
   var previousFrameTime = 0;
+  var zoom = 1.6;
   var player;
   var hud;
   var helpText;
@@ -52,7 +54,7 @@
     canvas.style.height = screenHeight + 'px';
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     context.imageSmoothingEnabled = false;
-    worldScale = screenHeight / Level.height;
+    worldScale = screenHeight / Level.height * zoom;
   }
 
   function drawExit() {
@@ -76,6 +78,7 @@
     context.clearRect(0, 0, screenWidth, screenHeight);
     context.save();
     context.scale(worldScale, worldScale);
+    context.translate(0, -cameraY);
 
     HenriMapRenderer.draw(context, cameraX, viewWidth);
     drawExit();
@@ -86,8 +89,11 @@
   
   function updateCamera() {
     var viewWidth = screenWidth / worldScale;
+    var viewHeight = screenHeight / worldScale;
     var desiredCameraX = player.x - viewWidth * 0.38;
+    var desiredCameraY = player.y - viewHeight * 0.6;
     var maxCameraX = Level.width - viewWidth;
+    var maxCameraY = Level.height - viewHeight;
 
     if (maxCameraX < 0) {
       maxCameraX = 0;
@@ -99,6 +105,18 @@
       cameraX = maxCameraX;
     } else {
       cameraX = desiredCameraX;
+    }
+
+    if (maxCameraY < 0) {
+      maxCameraY = 0;
+    }
+
+    if (desiredCameraY < 0) {
+      cameraY = 0;
+    } else if (desiredCameraY > maxCameraY) {
+      cameraY = maxCameraY;
+    } else {
+      cameraY = desiredCameraY;
     }
   }
 
