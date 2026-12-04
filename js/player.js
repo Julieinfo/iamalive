@@ -3,9 +3,15 @@
   var sourceFrameSize = 48;
   var displaySize = 70;
   var animations = {
+<<<<<<< HEAD
     idle: createAnimation('assets/Punk_idle.png', 4, 5),
     run: createAnimation('assets/Punk_run.png', 6, 12),
     jump: createAnimation('assets/Punk_jump.png', 4, 8)
+=======
+    idle: createAnimation('assets/player/Punk_idle.png', 4, 5),
+    run: createAnimation('assets/player/Punk_run.png', 6, 12),
+    jump: createAnimation('assets/player/Punk_jump.png', 4, 8)
+>>>>>>> origin/main
   };
 
   function createAnimation(imagePath, frameCount, framesPerSecond) {
@@ -45,13 +51,6 @@
     }
   }
   
-  function rectanglesOverlap(first, second) {
-    return first.x < second.x + second.w &&
-      first.x + first.w > second.x &&
-      first.y < second.y + second.h &&
-      first.y + first.h > second.y;
-  }
-  
   function getHorizontalDirection() {
     var leftIsPressed = pressedKeys.arrowleft || pressedKeys.q || pressedKeys.a;
     var rightIsPressed = pressedKeys.arrowright || pressedKeys.d;
@@ -86,24 +85,28 @@
   }
 
   Player.prototype.update = function (deltaTime) {
-    var previousY = this.y;
+    var horizontalMovement;
+    var verticalMovement;
 
     this.velocityX = getHorizontalDirection();
     if (this.velocityX !== 0) {
       this.direction = this.velocityX;
     }
+<<<<<<< HEAD
     this.x += this.velocityX * this.speed * deltaTime;
     this.keepInsideLevel();
+=======
+>>>>>>> origin/main
     this.tryToJump();
 
     this.velocityY += 1450 * deltaTime;
     if (this.velocityY > 850) {
       this.velocityY = 850;
     }
-    this.y += this.velocityY * deltaTime;
-
-    this.resolvePlatformCollisions(previousY);
-    this.resolveWallCollisions();
+    horizontalMovement = this.velocityX * this.speed * deltaTime;
+    verticalMovement = this.velocityY * deltaTime;
+    this.moveHorizontally(horizontalMovement);
+    this.moveVertically(verticalMovement);
     this.recoverIfFallen();
     this.updateAnimation(deltaTime);
   };
@@ -127,41 +130,122 @@
   
 
 
-  Player.prototype.resolvePlatformCollisions = function (previousY) {
-    var platformIndex;
-    var platform;
-    var wasAbovePlatform;
+  // Découpe le déplacement horizontal en petits pas pour éviter de traverser une tuile.
+  Player.prototype.moveHorizontally = function (distance) {
+    var tileSize = Level.tilemap.tileSize;
+    var stepCount = Math.ceil(Math.abs(distance) / tileSize);
+    var step;
+    var stepDistance;
 
-    this.isOnGround = false;
+    if (stepCount === 0) {
+      return;
+    }
 
-    for (platformIndex = 0; platformIndex < Level.platforms.length; platformIndex += 1) {
-      platform = Level.platforms[platformIndex];
-      wasAbovePlatform = previousY + this.h <= platform.y + 5;
-
-      if (this.velocityY >= 0 && wasAbovePlatform && rectanglesOverlap(this, platform)) {
-        this.y = platform.y - this.h;
-        this.velocityY = 0;
-        this.isOnGround = true;
+    stepDistance = distance / stepCount;
+    for (step = 0; step < stepCount; step += 1) {
+      this.x += stepDistance;
+      this.keepInsideLevel();
+      if (this.resolveHorizontalTileCollision(stepDistance)) {
+        break;
       }
     }
   };
 
-  
-  Player.prototype.resolveWallCollisions = function () {
-    var wallIndex;
-    var wall;
+  // Découpe le déplacement vertical et résout les sols, murs et plafonds de la grille.
+  Player.prototype.moveVertically = function (distance) {
+    var tileSize = Level.tilemap.tileSize;
+    var stepCount = Math.ceil(Math.abs(distance) / tileSize);
+    var step;
+    var stepDistance;
 
-    for (wallIndex = 0; wallIndex < Level.walls.length; wallIndex += 1) {
-      wall = Level.walls[wallIndex];
+    this.isOnGround = false;
+    if (stepCount === 0) {
+      return;
+    }
 
-      if (wall.gate && !GameState.has(wall.unlockId) && rectanglesOverlap(this, wall)) {
-        if (this.velocityX > 0) {
-          this.x = wall.x - this.w;
-        } else if (this.velocityX < 0) {
-          this.x = wall.x + wall.w;
+    stepDistance = distance / stepCount;
+    for (step = 0; step < stepCount; step += 1) {
+      this.y += stepDistance;
+      if (this.resolveVerticalTileCollision(stepDistance)) {
+        break;
+      }
+    }
+  };
+
+  // Replace le joueur au bord de la première tuile solide rencontrée sur l’axe X.
+  Player.prototype.resolveHorizontalTileCollision = function (movement) {
+    var tileSize = Level.tilemap.tileSize;
+    var firstColumn = Math.floor(this.x / tileSize);
+    var lastColumn = Math.floor((this.x + this.w - 0.001) / tileSize);
+    var firstRow = Math.floor(this.y / tileSize);
+    var lastRow = Math.floor((this.y + this.h - 0.001) / tileSize);
+    var rowIndex;
+    var columnIndex;
+    var collided = false;
+    var collisionX = this.x;
+    var candidateX;
+
+    for (rowIndex = firstRow; rowIndex <= lastRow; rowIndex += 1) {
+      for (columnIndex = firstColumn; columnIndex <= lastColumn; columnIndex += 1) {
+        if (TileMap.isTileSolid(Level.tilemap, columnIndex, rowIndex, Level.walls)) {
+          if (movement > 0) {
+            candidateX = columnIndex * tileSize - this.w;
+            if (candidateX < collisionX) {
+              collisionX = candidateX;
+            }
+          } else if (movement < 0) {
+            candidateX = (columnIndex + 1) * tileSize;
+            if (candidateX > collisionX) {
+              collisionX = candidateX;
+            }
+          }
+          collided = true;
         }
       }
     }
+
+    this.x = collisionX;
+    return collided;
+  };
+
+  // Replace le joueur au-dessus ou sous la tuile solide et arrête sa vitesse verticale.
+  Player.prototype.resolveVerticalTileCollision = function (movement) {
+    var tileSize = Level.tilemap.tileSize;
+    var firstColumn = Math.floor(this.x / tileSize);
+    var lastColumn = Math.floor((this.x + this.w - 0.001) / tileSize);
+    var firstRow = Math.floor(this.y / tileSize);
+    var lastRow = Math.floor((this.y + this.h - 0.001) / tileSize);
+    var rowIndex;
+    var columnIndex;
+    var collided = false;
+    var collisionY = this.y;
+    var candidateY;
+
+    for (rowIndex = firstRow; rowIndex <= lastRow; rowIndex += 1) {
+      for (columnIndex = firstColumn; columnIndex <= lastColumn; columnIndex += 1) {
+        if (TileMap.isTileSolid(Level.tilemap, columnIndex, rowIndex, Level.walls)) {
+          if (movement > 0) {
+            candidateY = rowIndex * tileSize - this.h;
+            if (candidateY < collisionY) {
+              collisionY = candidateY;
+            }
+            this.isOnGround = true;
+          } else if (movement < 0) {
+            candidateY = (rowIndex + 1) * tileSize;
+            if (candidateY > collisionY) {
+              collisionY = candidateY;
+            }
+          }
+          collided = true;
+        }
+      }
+    }
+
+    if (collided) {
+      this.y = collisionY;
+      this.velocityY = 0;
+    }
+    return collided;
   };
 
   
@@ -239,6 +323,7 @@
       );
     } else {
       this.drawTemporaryPixel(context, this.x - cameraX, this.y, consciousness);
+<<<<<<< HEAD
     }
 
     if (consciousness > 0) {
@@ -246,6 +331,8 @@
       context.strokeStyle = '#c9ffe8';
       context.globalAlpha = 0.6;
       context.strokeRect(drawX, drawY, displaySize, displaySize);
+=======
+>>>>>>> origin/main
     }
 
     context.restore();

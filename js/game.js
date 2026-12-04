@@ -13,6 +13,8 @@
   var player;
   var hud;
   var helpText;
+  var museumTileset = new Image();
+  museumTileset.src = 'assets/tileset.svg';
 
   
   function getElement(id) {
@@ -50,114 +52,44 @@
     canvas.style.width = screenWidth + 'px';
     canvas.style.height = screenHeight + 'px';
     context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    context.imageSmoothingEnabled = false;
     worldScale = screenHeight / Level.height;
   }
-  
-  function drawBackground(viewWidth) {
-    var sky = context.createLinearGradient(0, 0, 0, Level.height);
-    var starIndex;
-    var starX;
-    var starY;
 
-    sky.addColorStop(0, '#111a30');
-    sky.addColorStop(1, '#17202b');
-    context.fillStyle = sky;
-    context.fillRect(0, 0, viewWidth, Level.height);
+  function drawTileRectangle(rectangle, viewWidth, fillColor) {
+    var screenX = rectangle.x - cameraX;
 
-    for (starIndex = 0; starIndex < 80; starIndex += 1) {
-      starX = (starIndex * 173 + 31) % Level.width;
-      starY = (starIndex * 71 + 29) % 300;
-
-      if (starX >= cameraX - 3 && starX <= cameraX + viewWidth + 3) {
-        if (starIndex % 4 === 0) {
-          context.fillStyle = '#d2caff88';
-        } else {
-          context.fillStyle = '#c6daf044';
-        }
-        context.fillRect(starX - cameraX, starY, 2, 2);
-      }
+    if (screenX + rectangle.w < 0 || screenX > viewWidth) {
+      return;
     }
+
+    // Les plateformes et portes gardent leur forme, avec un aplat sans motif de tuiles.
+    context.fillStyle = fillColor;
+    context.fillRect(screenX, rectangle.y, rectangle.w, rectangle.h);
+    context.fillStyle = '#8dffd0';
+    context.fillRect(screenX, rectangle.y, rectangle.w, 3);
   }
 
-  
-  function drawRooms() {
-    var roomIndex;
-    var room;
-    var roomX;
-
-    for (roomIndex = 0; roomIndex < Level.rooms.length; roomIndex += 1) {
-      room = Level.rooms[roomIndex];
-      roomX = room.x - cameraX;
-      context.fillStyle = room.color + '66';
-      context.fillRect(roomX, 80, room.w, Level.floor - 80);
-      context.strokeStyle = '#ffffff12';
-      context.lineWidth = 2;
-      context.strokeRect(roomX + 45, 125, room.w - 90, 180);
-      context.fillStyle = '#ffffff18';
-      context.fillRect(roomX + room.w / 2 - 2, 130, 4, 170);
-      context.fillStyle = '#ffffff22';
-      context.font = '10px monospace';
-      context.textAlign = 'center';
-      context.fillText(room.name, roomX + room.w / 2, 115);
-    }
-  }
-
-  
-  function drawPlatforms(viewWidth) {
+  function drawTilemap(viewWidth) {
     var platformIndex;
+    var wallIndex;
     var platform;
-    var platformX;
-    var tileX;
+    var wall;
+
+    // La carte décorative d'Henri n'est plus dessinée : les collisions restent gérées par Level.tilemap.
 
     for (platformIndex = 0; platformIndex < Level.platforms.length; platformIndex += 1) {
       platform = Level.platforms[platformIndex];
-      platformX = platform.x - cameraX;
-
-      if (platformX + platform.w < 0 || platformX > viewWidth) {
-        continue;
-      }
-
-      if (platform.y === Level.floor) {
-        context.fillStyle = '#303a47';
-      } else {
-        context.fillStyle = '#42445b';
-      }
-      context.fillRect(platformX, platform.y, platform.w, platform.h);
-      context.fillStyle = '#98ffd077';
-      context.fillRect(platformX, platform.y, platform.w, 3);
-      context.fillStyle = '#ffffff0d';
-
-      for (tileX = 10; tileX < platform.w; tileX += 28) {
-        context.fillRect(platformX + tileX, platform.y + 5, 2, platform.h - 5);
+      if (platform.x + platform.w >= cameraX && platform.x <= cameraX + viewWidth) {
+        drawTileRectangle(platform, viewWidth, '#303943');
       }
     }
-  }
-
-  
-  function drawWalls(viewWidth) {
-    var wallIndex;
-    var wall;
-    var wallX;
-    var barY;
 
     for (wallIndex = 0; wallIndex < Level.walls.length; wallIndex += 1) {
       wall = Level.walls[wallIndex];
-      wallX = wall.x - cameraX;
-
-      if (wallX + wall.w < 0 || wallX > viewWidth) {
-        continue;
-      }
-
-      if (wall.gate && !GameState.has(wall.unlockId)) {
-        context.fillStyle = '#a86876';
-        context.fillRect(wallX, wall.y, wall.w, wall.h);
-        context.fillStyle = '#ffd2a0';
-        for (barY = wall.y + 8; barY < wall.y + wall.h; barY += 20) {
-          context.fillRect(wallX + 7, barY, 10, 5);
-        }
-      } else {
-        context.fillStyle = '#8dffd088';
-        context.fillRect(wallX, wall.y, wall.w, wall.h);
+      if (wall.gate && !GameState.has(wall.unlockId) &&
+          wall.x + wall.w >= cameraX && wall.x <= cameraX + viewWidth) {
+        drawTileRectangle(wall, viewWidth, '#51447a');
       }
     }
   }
@@ -178,24 +110,9 @@
       }
 
       isComplete = GameState.has(challenge.id);
-      if (isComplete) {
-        context.fillStyle = '#8dffd0';
-      } else {
-        context.fillStyle = '#a797ff';
+      if (museumTileset.complete && museumTileset.naturalWidth >= 224) {
+        context.drawImage(museumTileset, 160, 0, 32, 32, markerX + 8, challenge.y + 15, 32, 32);
       }
-
-      context.globalAlpha = 0.16;
-      context.fillRect(markerX - 12, challenge.y - 14, challenge.w + 24, challenge.h + 22);
-      context.globalAlpha = 1;
-      if (isComplete) {
-        context.fillStyle = '#8dffd0';
-      } else {
-        context.fillStyle = '#d7cfff';
-      }
-      context.fillRect(markerX + 15, challenge.y + 15, 18, 18);
-      context.fillRect(markerX + 19, challenge.y + 10, 10, 28);
-      context.fillStyle = '#18202a';
-      context.fillRect(markerX + 21, challenge.y + 20, 6, 6);
 
       if (!isComplete) {
         context.fillStyle = '#ffffff';
@@ -206,36 +123,51 @@
     }
   }
 
+
+  // Les marqueurs d’archives reprennent la vignette du tileset du musée.
+  function drawInventions(viewWidth) {
+    var inventionIndex;
+    var invention;
+    var inventionX;
+
+    for (inventionIndex = 0; inventionIndex < Level.inventions.length; inventionIndex += 1) {
+      invention = Level.inventions[inventionIndex];
+      inventionX = invention.x - cameraX;
+
+      if (inventionX < -40 || inventionX > viewWidth + 40) {
+        continue;
+      }
+
+      if (museumTileset.complete && museumTileset.naturalWidth >= 224) {
+        context.drawImage(museumTileset, 160, 0, 32, 32, inventionX, invention.y, 36, 36);
+      }
+
+      context.fillStyle = '#d7cfff';
+      context.font = '8px monospace';
+      context.textAlign = 'center';
+      context.fillText(String(invention.year), inventionX + 18, invention.y + 46);
+
+      if (Inventions.nearby() === invention && !Inventions.isOpen()) {
+        context.fillStyle = '#8dffd0';
+        context.font = '9px monospace';
+        context.fillText('[ E ]', inventionX + 18, invention.y - 8);
+      }
+    }
+  }
+
   
   function drawExit() {
     var exit = Level.exit;
     var exitX = exit.x - cameraX;
     var isOpen = GameState.allDone();
 
-    context.globalAlpha = 0.25;
-    if (isOpen) {
-      context.fillStyle = '#8dffd0';
-    } else {
-      context.fillStyle = '#586273';
+    if (museumTileset.complete && museumTileset.naturalWidth >= 224) {
+      if (isOpen) {
+        context.drawImage(museumTileset, 192, 0, 32, 32, exitX, exit.y, exit.w, exit.h);
+      } else {
+        context.drawImage(museumTileset, 64, 0, 32, 32, exitX, exit.y, exit.w, exit.h);
+      }
     }
-    context.fillRect(exitX - 14, exit.y - 16, exit.w + 28, exit.h + 20);
-    context.globalAlpha = 1;
-
-    if (isOpen) {
-      context.fillStyle = '#9dffd6';
-    } else {
-      context.fillStyle = '#404858';
-    }
-    context.fillRect(exitX, exit.y, exit.w, exit.h);
-    context.fillStyle = '#111827';
-    context.fillRect(exitX + 9, exit.y + 9, exit.w - 18, exit.h - 9);
-
-    if (isOpen) {
-      context.fillStyle = '#d9fff0';
-    } else {
-      context.fillStyle = '#a0a5b1';
-    }
-    context.fillRect(exitX + 42, exit.y + 48, 5, 5);
   }
 
   
@@ -246,10 +178,8 @@
     context.save();
     context.scale(worldScale, worldScale);
 
-    drawBackground(viewWidth);
-    drawRooms();
-    drawPlatforms(viewWidth);
-    drawWalls(viewWidth);
+    drawTilemap(viewWidth);
+    drawInventions(viewWidth);
     drawChallenges(viewWidth);
     drawExit();
     player.draw(context, cameraX);
@@ -302,6 +232,21 @@
     }
   }
 
+
+  function updateInteractionHint() {
+    if (Inventions.isOpen()) {
+      helpText.textContent = 'ÉCHAP : FERMER L’ARCHIVE';
+    } else if (Challenges.isOpen()) {
+      helpText.textContent = 'RÉPONDEZ AU DÉFI POUR CONTINUER';
+    } else if (Inventions.nearby()) {
+      helpText.textContent = 'E : EXAMINER L’INVENTION   ·   ← → : BOUGER';
+    } else if (GameState.allDone()) {
+      helpText.textContent = 'SORTIE OUVERTE · CONTINUEZ VERS LA DROITE';
+    } else {
+      helpText.textContent = '← → / A D : BOUGER   ·   ESPACE / ↑ : SAUTER';
+    }
+  }
+
   
   function checkMuseumExit() {
     if (GameState.allDone() && player.x + player.w >= Level.exit.x) {
@@ -318,12 +263,18 @@
     }
     previousFrameTime = currentTime;
 
-    if (!Challenges.isOpen()) {
+    if (!Challenges.isOpen() && !Inventions.isOpen()) {
       player.update(deltaTime);
     }
-    Challenges.check(player);
+    if (!Challenges.isOpen()) {
+      Inventions.check(player);
+    }
+    if (!Inventions.isOpen()) {
+      Challenges.check(player);
+    }
     updateCamera();
     updateRoomLabel();
+    updateInteractionHint();
     checkMuseumExit();
     drawWorld();
     requestAnimationFrame(animationFrame);
